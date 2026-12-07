@@ -17,6 +17,7 @@ There is **no separate Express folder** anymore.
 
 - **Setup & commands:** **[my-app/README.md](my-app/README.md)**
 - **How it works (for the team / presentation):** **[my-app/GROUP_GUIDE.md](my-app/GROUP_GUIDE.md)** — simple English, full explanation of login, dashboard, APIs, and Supabase
+- **Job ads page:** **[my-app/JOB_ADS.md](my-app/JOB_ADS.md)** — beginner walkthrough of the live search, filters, and Platsbanken API
 
 ## Quick start
 

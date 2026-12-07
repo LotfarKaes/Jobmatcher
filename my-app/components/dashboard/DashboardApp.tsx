@@ -28,6 +28,8 @@ export function DashboardApp({ userLabel }: DashboardAppProps) {
     [activeId],
   );
 
+  const jobSearch = activeId === "dashboard";
+
   return (
     <div className="flex min-h-[calc(100vh-4.5rem)] flex-col lg:flex-row">
       <DashboardSidebar
@@ -37,9 +39,16 @@ export function DashboardApp({ userLabel }: DashboardAppProps) {
         userLabel={userLabel}
       />
       <p className="sr-only">
-        Jobmatcher dashboard. Use the menu to switch sections. Data will connect to APIs later.
+        Jobmatcher dashboard. Use the menu to switch sections. Job search loads live ads from
+        Platsbanken.
       </p>
-      <div className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div
+        className={
+          jobSearch
+            ? "flex flex-1 flex-col bg-[#f6f4f1] text-stone-900"
+            : "flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+        }
+      >
         {activeId !== "dashboard" &&
         activeId !== "job-search" &&
         activeId !== "kanban" ? (
@@ -53,9 +62,11 @@ export function DashboardApp({ userLabel }: DashboardAppProps) {
         ) : null}
         <div
           className={
-            activeId === "interview" || activeId === "cv" || activeId === "settings"
-              ? "mt-8 flex-1"
-              : "mt-2 flex-1 sm:mt-4"
+            jobSearch
+              ? "flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-8"
+              : activeId === "interview" || activeId === "cv" || activeId === "settings"
+                ? "mt-8 flex-1"
+                : "mt-2 flex-1 sm:mt-4"
           }
         >
           {activeId === "dashboard" && <DashboardJobSearchView />}
