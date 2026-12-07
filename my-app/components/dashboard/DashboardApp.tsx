@@ -1,51 +1,35 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import {
-  DASHBOARD_NAV,
-  type DashboardNavId,
-} from "@/lib/dashboard/content";
-import { DashboardAiMatchView } from "./DashboardAiMatchView";
+import { useMemo, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { DASHBOARD_NAV, dashboardNavFromPath } from "@/lib/dashboard/content";
 import { DashboardHeader } from "./DashboardHeader";
-import { DashboardJobSearchView } from "./DashboardJobSearchView";
-import { DashboardKanbanView } from "./DashboardKanbanView";
-import { DashboardPlaceholder } from "./DashboardPlaceholder";
 import { DashboardSidebar } from "./DashboardSidebar";
 
 type DashboardAppProps = {
   userLabel: string;
+  children: ReactNode;
 };
 
 /**
- * Client shell: sidebar picks the panel, main area shows cards or a placeholder.
- * Props keep the server page small (only passes the signed-in name).
+ * Shared dashboard frame. The sidebar links to real routes; each page
+ * under app/dashboard supplies the main panel.
  */
-export function DashboardApp({ userLabel }: DashboardAppProps) {
-  const [activeId, setActiveId] = useState<DashboardNavId>("dashboard");
-
-  const activeItem = useMemo(
-    () => DASHBOARD_NAV.find((item) => item.id === activeId) ?? DASHBOARD_NAV[0],
-    [activeId],
-  );
-
-  const jobSearch = activeId === "dashboard";
+export function DashboardApp({ userLabel, children }: DashboardAppProps) {
+  const pathname = usePathname();
+  const activeItem = useMemo(() => dashboardNavFromPath(pathname), [pathname]);
+  const placeholderPage =
+    activeItem.id === "interview" || activeItem.id === "cv" || activeItem.id === "settings";
 
   return (
     <div className="flex min-h-[calc(100vh-4.5rem)] flex-col lg:flex-row">
-      <DashboardSidebar
-        items={DASHBOARD_NAV}
-        activeId={activeId}
-        onSelect={setActiveId}
-        userLabel={userLabel}
-      />
+      <DashboardSidebar items={DASHBOARD_NAV} activeId={activeItem.id} userLabel={userLabel} />
       <p className="sr-only">
-        Jobmatcher dashboard. Use the menu to switch sections. Job search loads live ads from
-        Platsbanken.
+        Jobmatcher dashboard. Use the menu to open Job search, AI match, Kanban board, Interview
+        prep, My CV, or Settings.
       </p>
       <div className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-        {activeId !== "dashboard" &&
-        activeId !== "job-search" &&
-        activeId !== "kanban" ? (
+        {placeholderPage ? (
           <DashboardHeader
             title={activeItem.label}
             subtitle={activeItem.description}
@@ -56,19 +40,14 @@ export function DashboardApp({ userLabel }: DashboardAppProps) {
         ) : null}
         <div
           className={
-            jobSearch
+            activeItem.id === "dashboard"
               ? "flex-1"
-              : activeId === "interview" || activeId === "cv" || activeId === "settings"
+              : placeholderPage
                 ? "mt-8 flex-1"
                 : "mt-2 flex-1 sm:mt-4"
           }
         >
-          {activeId === "dashboard" && <DashboardJobSearchView />}
-          {activeId === "job-search" && <DashboardAiMatchView />}
-          {activeId === "kanban" && <DashboardKanbanView />}
-          {activeId !== "dashboard" &&
-            activeId !== "job-search" &&
-            activeId !== "kanban" && <DashboardPlaceholder item={activeItem} />}
+          {children}
         </div>
       </div>
     </div>

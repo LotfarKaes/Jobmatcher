@@ -1,22 +1,17 @@
 "use client";
 
+import Link from "next/link";
 import type { DashboardNavId, DashboardNavItem } from "@/lib/dashboard/content";
 import { DashboardNavIcon } from "./DashboardIcons";
 
 type DashboardSidebarProps = {
   items: DashboardNavItem[];
   activeId: DashboardNavId;
-  onSelect: (id: DashboardNavId) => void;
   userLabel: string;
 };
 
-/** Left menu — each item is a button that tells the parent which panel to show. */
-export function DashboardSidebar({
-  items,
-  activeId,
-  onSelect,
-  userLabel,
-}: DashboardSidebarProps) {
+/** Left menu — each item is a link to its own /dashboard route. */
+export function DashboardSidebar({ items, activeId, userLabel }: DashboardSidebarProps) {
   return (
     <aside
       className="flex w-full shrink-0 flex-col border-b border-white/10 bg-midnight-surface/90 lg:w-64 lg:border-b-0 lg:border-r"
@@ -37,9 +32,8 @@ export function DashboardSidebar({
             const active = item.id === activeId;
             return (
               <li key={item.id} className="min-w-[140px] flex-1 lg:min-w-0 lg:flex-none">
-                <button
-                  type="button"
-                  onClick={() => onSelect(item.id)}
+                <Link
+                  href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${
                     active
@@ -52,7 +46,7 @@ export function DashboardSidebar({
                     className={`h-5 w-5 shrink-0 ${active ? "text-accent" : "text-white/45"}`}
                   />
                   <span className="truncate">{item.label}</span>
-                </button>
+                </Link>
               </li>
             );
           })}
