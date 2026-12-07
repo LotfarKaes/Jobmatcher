@@ -18,8 +18,7 @@ type DashboardAppProps = {
 export function DashboardApp({ userLabel, children }: DashboardAppProps) {
   const pathname = usePathname();
   const activeItem = useMemo(() => dashboardNavFromPath(pathname), [pathname]);
-  const placeholderPage =
-    activeItem.id === "interview" || activeItem.id === "cv" || activeItem.id === "settings";
+  const placeholderPage = activeItem.id === "interview" || activeItem.id === "settings";
 
   return (
     <div className="flex min-h-[calc(100vh-4.5rem)] flex-col lg:flex-row">
@@ -40,7 +39,7 @@ export function DashboardApp({ userLabel, children }: DashboardAppProps) {
         ) : null}
         <div
           className={
-            activeItem.id === "dashboard"
+            activeItem.id === "dashboard" || activeItem.id === "cv"
               ? "flex-1"
               : placeholderPage
                 ? "mt-8 flex-1"

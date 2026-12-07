@@ -1,24 +1,36 @@
 "use client";
 
-import { DASHBOARD_JOB_MATCHES } from "@/lib/dashboard/content";
+import type { ReactNode } from "react";
+import { DASHBOARD_JOB_MATCHES, type DashboardJobMatch } from "@/lib/dashboard/content";
 import { JobMatchStrip } from "./JobMatchStrip";
 
 type JobMatchListProps = {
   className?: string;
+  matches?: DashboardJobMatch[];
+  description?: string;
+  action?: ReactNode;
 };
 
 /** All saved job matches — shown on the AI match menu. */
-export function JobMatchList({ className = "mt-10" }: JobMatchListProps) {
+export function JobMatchList({
+  className = "mt-10",
+  matches = DASHBOARD_JOB_MATCHES,
+  description = "Four roles ranked against your profile (demo data).",
+  action,
+}: JobMatchListProps) {
   return (
     <section className={className} aria-labelledby="job-matches-heading">
-      <h2 id="job-matches-heading" className="text-lg font-bold text-white sm:text-xl">
-        Saved roles <span className="text-accent">deep match</span>
-      </h2>
-      <p className="mt-1 text-sm text-white/55">
-        Four roles ranked against your profile (demo data).
-      </p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 id="job-matches-heading" className="text-lg font-bold text-white sm:text-xl">
+            Saved roles <span className="text-accent">deep match</span>
+          </h2>
+          <p className="mt-1 text-sm text-white/55">{description}</p>
+        </div>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </div>
       <ul className="mt-5 flex flex-col gap-4">
-        {DASHBOARD_JOB_MATCHES.map((match, index) => (
+        {matches.map((match, index) => (
           <li key={match.id}>
             <JobMatchStrip match={match} index={index} />
           </li>
