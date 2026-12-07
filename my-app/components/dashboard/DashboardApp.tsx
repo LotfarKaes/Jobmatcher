@@ -42,13 +42,7 @@ export function DashboardApp({ userLabel }: DashboardAppProps) {
         Jobmatcher dashboard. Use the menu to switch sections. Job search loads live ads from
         Platsbanken.
       </p>
-      <div
-        className={
-          jobSearch
-            ? "flex flex-1 flex-col bg-[#f6f4f1] text-stone-900"
-            : "flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
-        }
-      >
+      <div className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         {activeId !== "dashboard" &&
         activeId !== "job-search" &&
         activeId !== "kanban" ? (
@@ -63,7 +57,7 @@ export function DashboardApp({ userLabel }: DashboardAppProps) {
         <div
           className={
             jobSearch
-              ? "flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-8"
+              ? "flex-1"
               : activeId === "interview" || activeId === "cv" || activeId === "settings"
                 ? "mt-8 flex-1"
                 : "mt-2 flex-1 sm:mt-4"

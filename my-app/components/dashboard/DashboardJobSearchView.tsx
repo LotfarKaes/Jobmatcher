@@ -133,17 +133,17 @@ export function DashboardJobSearchView() {
 
   return (
     <section className="mx-auto w-full max-w-3xl" aria-labelledby="job-ads-heading">
-      <h2 id="job-ads-heading" className="text-2xl font-bold tracking-tight text-stone-900">
+      <h2 id="job-ads-heading" className="text-2xl font-bold tracking-tight text-white">
         Job ads
       </h2>
-      <p className="mt-1 text-sm text-stone-500" aria-live="polite">
+      <p className="mt-1 text-sm text-white/50" aria-live="polite">
         {loading && total === null ? "Loading ads on Platsbanken" : countLabel}
       </p>
 
       <form className="mt-5" onSubmit={onSubmit}>
         <label className="relative block">
           <span className="sr-only">Skill, title, or company</span>
-          <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+          <IconSearch className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-accent" />
           <input
             type="search"
             name="q"
@@ -151,7 +151,7 @@ export function DashboardJobSearchView() {
             onChange={(event) => setDraftSkill(event.target.value)}
             placeholder="Search by title, skill or company..."
             autoComplete="off"
-            className="w-full rounded-xl border border-stone-200 bg-white py-3 pl-10 pr-4 text-sm text-stone-900 outline-none placeholder:text-stone-400 focus:border-stone-300 focus:ring-2 focus:ring-stone-200"
+            className="w-full rounded-xl border border-white/10 bg-midnight-card/80 py-3 pl-10 pr-4 text-sm text-white outline-none placeholder:text-white/40 focus:border-accent/50 focus:ring-2 focus:ring-accent/20"
           />
         </label>
 
@@ -192,7 +192,7 @@ export function DashboardJobSearchView() {
           </FilterSelect>
           <button
             type="submit"
-            className="rounded-xl bg-stone-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-stone-700"
+            className="rounded-xl bg-accent px-4 py-3 text-sm font-bold text-midnight shadow-glow-yellow transition hover:bg-accent-bright"
           >
             Search
           </button>
@@ -200,7 +200,7 @@ export function DashboardJobSearchView() {
       </form>
 
       {error ? (
-        <p className="mt-6 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+        <p className="mt-6 rounded-xl border border-rose-400/30 bg-rose-500/10 px-4 py-3 text-sm text-rose-200" role="alert">
           {error}{" "}
           <button
             type="button"
@@ -215,7 +215,7 @@ export function DashboardJobSearchView() {
       {loading && ads.length === 0 ? <SkeletonList /> : null}
 
       {!loading && !error && ads.length === 0 ? (
-        <p className="mt-8 text-sm text-stone-500">No ads match that search.</p>
+        <p className="mt-8 text-sm text-white/50">No ads match that search.</p>
       ) : null}
 
       {ads.length > 0 ? (
@@ -234,18 +234,18 @@ export function DashboardJobSearchView() {
             type="button"
             disabled={loading || offset === 0}
             onClick={() => setOffset((value) => Math.max(0, value - PAGE_SIZE))}
-            className="rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 transition hover:border-accent/40 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             Previous
           </button>
-          <p className="text-sm text-stone-500">
+          <p className="text-sm text-white/50">
             Showing {rangeStart.toLocaleString("en-US")}–{rangeEnd.toLocaleString("en-US")}
           </p>
           <button
             type="button"
             disabled={loading || !hasNext}
             onClick={() => setOffset((value) => value + PAGE_SIZE)}
-            className="rounded-xl border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-stone-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-xl border border-white/10 bg-white/5 px-4 py-2 text-sm font-medium text-white/80 transition hover:border-accent/40 hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
           >
             Next
           </button>
@@ -257,16 +257,16 @@ export function DashboardJobSearchView() {
 
 function JobAdCard({ ad }: { ad: JobAd }) {
   const className =
-    "block rounded-2xl border border-stone-200 bg-white px-4 py-4 shadow-sm transition hover:border-stone-300 sm:px-5";
+    "glass-panel block rounded-2xl px-4 py-4 transition hover:border-accent/40 sm:px-5";
   const body = (
     <>
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-[15px] font-semibold leading-snug text-stone-900">{ad.headline}</h3>
-        <span className="max-w-[9rem] shrink-0 rounded-full bg-[#fff1e8] px-2.5 py-0.5 text-center text-[11px] font-semibold leading-tight text-[#e07a3d]">
+        <h3 className="text-[15px] font-semibold leading-snug text-white">{ad.headline}</h3>
+        <span className="max-w-[9rem] shrink-0 rounded-full bg-accent/15 px-2.5 py-0.5 text-center text-[11px] font-semibold leading-tight text-accent ring-1 ring-accent/30">
           {ad.occupation}
         </span>
       </div>
-      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-stone-500">
+      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/55">
         <span className="inline-flex items-center gap-1.5">
           <BuildingIcon />
           {ad.employerName}
@@ -282,7 +282,7 @@ function JobAdCard({ ad }: { ad: JobAd }) {
           </span>
         ) : null}
       </p>
-      {ad.salary ? <p className="mt-2 text-xs text-stone-500">{ad.salary}</p> : null}
+      {ad.salary ? <p className="mt-2 text-xs text-white/45">{ad.salary}</p> : null}
     </>
   );
 
@@ -301,7 +301,7 @@ function SkeletonList() {
   return (
     <ul className="mt-5 space-y-3" aria-hidden>
       {Array.from({ length: 3 }, (_, index) => (
-        <li key={index} className="h-24 animate-pulse rounded-2xl border border-stone-200 bg-white" />
+        <li key={index} className="h-24 animate-pulse rounded-2xl border border-white/10 bg-midnight-card/60" />
       ))}
     </ul>
   );
@@ -327,7 +327,7 @@ function FilterSelect({
         name={name}
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        className="w-full appearance-none rounded-xl border border-stone-200 bg-white py-3 pl-4 pr-10 text-sm font-medium text-stone-800 outline-none focus:border-stone-300 focus:ring-2 focus:ring-stone-200"
+        className="scheme-dark w-full appearance-none rounded-xl border border-white/10 bg-midnight-card/80 py-3 pl-4 pr-10 text-sm font-medium text-white outline-none focus:border-accent/50 focus:ring-2 focus:ring-accent/20 [&>option]:bg-midnight-card [&>option]:text-white"
       >
         {children}
       </select>
@@ -339,7 +339,7 @@ function FilterSelect({
 function Chevron() {
   return (
     <svg
-      className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400"
+      className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-accent"
       viewBox="0 0 20 20"
       fill="currentColor"
       aria-hidden
@@ -355,7 +355,7 @@ function Chevron() {
 
 function BuildingIcon() {
   return (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
       <path
         fillRule="evenodd"
         d="M4 4a2 2 0 0 1 2-2h5.5A1.5 1.5 0 0 1 13 3.5V4h1a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4Zm2 .5h4V4H6v.5ZM8 8a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm-.75 3.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75ZM8 13a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm3.25-4.25a.75.75 0 0 1 .75-.75H14a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1-.75-.75ZM12 10.5a.75.75 0 0 0 0 1.5h2a.75.75 0 0 0 0-1.5h-2Z"
@@ -367,7 +367,7 @@ function BuildingIcon() {
 
 function PinIcon() {
   return (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
       <path
         fillRule="evenodd"
         d="M9.69 18.933a.75.75 0 0 1-.38 0C6.5 17.9 3 14.6 3 9.5a7 7 0 1 1 14 0c0 5.1-3.5 8.4-6.31 9.433ZM10 11.25a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"
@@ -379,7 +379,7 @@ function PinIcon() {
 
 function ClockIcon() {
   return (
-    <svg className="h-3.5 w-3.5 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
       <path
         fillRule="evenodd"
         d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-12.25a.75.75 0 0 0-1.5 0v4.5c0 .2.08.39.22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28V5.75Z"
