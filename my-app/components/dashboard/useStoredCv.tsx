@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
+import type { CvProfile } from "@/lib/cv/profile";
 import {
   CV_ACCEPT,
   CV_STORAGE_KEY,
@@ -14,20 +15,27 @@ import {
 export function useStoredCv() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [cv, setCv] = useState<CvUpload | null>(null);
+  const [profile, setProfile] = useState<CvProfile | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
 
   useEffect(() => {
     const raw = sessionStorage.getItem(CV_STORAGE_KEY);
-    if (!raw) return;
-    try {
-      const parsed: unknown = JSON.parse(raw);
-      if (isStoredCv(parsed)) {
-        setCv({ ...parsed, text: parsed.text ?? "" });
+    if (raw) {
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        if (isStoredCv(parsed)) setCv({ ...parsed, text: parsed.text ?? "" });
+      } catch {
+        sessionStorage.removeItem(CV_STORAGE_KEY);
       }
-    } catch {
-      sessionStorage.removeItem(CV_STORAGE_KEY);
     }
+
+    void fetch("/api/profile")
+      .then((response) => response.json())
+      .then((body: unknown) => {
+        if (isRecord(body) && isProfile(body.profile)) setProfile(body.profile);
+      })
+      .catch(() => undefined);
   }, []);
 
   function openPicker() {
@@ -46,16 +54,56 @@ export function useStoredCv() {
     try {
       const next = await readCvUpload(file);
       setCv(next);
-      const stored = { name: next.name, size: next.size, type: next.type, text: next.text };
-      sessionStorage.setItem(CV_STORAGE_KEY, JSON.stringify(stored));
-    } catch {
-      setError("Could not read that file.");
+      sessionStorage.setItem(
+        CV_STORAGE_KEY,
+        JSON.stringify({ name: next.name, size: next.size, type: next.type, text: next.text }),
+      );
+      const saved = await saveProfile(file);
+      setProfile(saved);
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : "Could not read that file.");
     } finally {
       setReading(false);
     }
   }
 
-  return { cv, error, reading, openPicker, inputRef, onFile };
+  return { cv, profile, error, reading, openPicker, inputRef, onFile };
+}
+
+async function saveProfile(file: File): Promise<CvProfile> {
+  const dataBase64 = await fileToBase64(file);
+  const response = await fetch("/api/profile", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: file.name, mimeType: file.type, dataBase64 }),
+  });
+  const body: unknown = await response.json();
+  if (!response.ok || !isRecord(body) || !isProfile(body.profile)) {
+    const message = isRecord(body) && typeof body.error === "string" ? body.error : "Could not save the CV profile";
+    throw new Error(message);
+  }
+  return body.profile;
+}
+
+function fileToBase64(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      resolve(result.split(",")[1] ?? "");
+    };
+    reader.onerror = () => reject(new Error("Could not read that file."));
+    reader.readAsDataURL(file);
+  });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isProfile(value: unknown): value is CvProfile {
+  if (!isRecord(value)) return false;
+  return typeof value.fileName === "string" && Array.isArray(value.skills) && Array.isArray(value.titles);
 }
 
 export function CvFileInput({

@@ -13,7 +13,7 @@ type DashboardCvOverviewProps = {
 
 /** My CV overview. Empty until a resume is chosen, then the current matches and saved jobs appear. */
 export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
-  const { cv, error, openPicker, inputRef, onFile } = useStoredCv();
+  const { cv, profile, error, openPicker, inputRef, onFile } = useStoredCv();
 
   return (
     <section className="mx-auto w-full max-w-3xl" aria-labelledby="cv-overview-heading">
@@ -30,15 +30,39 @@ export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
         actionIcon={<UploadIcon />}
         onAction={openPicker}
       >
-        {cv ? (
-          <article className="glass-panel flex items-center gap-4 rounded-2xl px-5 py-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent ring-1 ring-accent/30">
-              <DocumentIcon />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-white">{cv.name}</p>
-              <p className="mt-0.5 text-xs text-white/50">{formatCvSize(cv.size)} · Ready for matching</p>
+        {cv || profile ? (
+          <article className="glass-panel rounded-2xl px-5 py-4">
+            <div className="flex items-center gap-4">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/15 text-accent ring-1 ring-accent/30">
+                <DocumentIcon />
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold text-white">{profile?.fileName ?? cv?.name}</p>
+                <p className="mt-0.5 text-xs text-white/50">
+                  {cv ? `${formatCvSize(cv.size)} · ` : ""}
+                  {profile ? "Profile saved for AI match" : "Ready for matching"}
+                </p>
+              </div>
             </div>
+            {profile && (profile.skills.length > 0 || profile.titles.length > 0 || profile.city) ? (
+              <ul className="mt-3 flex flex-wrap gap-2">
+                {profile.titles.slice(0, 2).map((title) => (
+                  <li key={title} className="rounded-md bg-accent/15 px-2 py-1 text-[11px] font-semibold text-accent ring-1 ring-accent/30">
+                    {title}
+                  </li>
+                ))}
+                {profile.skills.map((skill) => (
+                  <li key={skill} className="rounded-md bg-white/5 px-2 py-1 text-[11px] font-medium text-white/75 ring-1 ring-white/10">
+                    {skill}
+                  </li>
+                ))}
+                {profile.city ? (
+                  <li className="rounded-md bg-white/5 px-2 py-1 text-[11px] font-medium text-white/75 ring-1 ring-white/10">
+                    {profile.city}
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
           </article>
         ) : (
           <EmptyPanel>
@@ -62,7 +86,7 @@ export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
       </OverviewSection>
 
       <OverviewSection title="Your matches" href="/dashboard/ai-match" actionLabel="All jobs" actionIcon={<JobsIcon />}>
-        {cv ? (
+        {cv || profile ? (
           <ul className="space-y-3">
             {DASHBOARD_JOB_MATCHES.map((match) => (
               <li key={match.id}>
@@ -96,7 +120,7 @@ export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
       </OverviewSection>
 
       <OverviewSection title="Saved jobs" href="/dashboard" actionLabel="Browse jobs" actionIcon={<JobsIcon />}>
-        {cv ? (
+        {cv || profile ? (
           <ul className="space-y-3">
             {KANBAN_CARDS.saved.map((job) => (
               <li key={job.id}>

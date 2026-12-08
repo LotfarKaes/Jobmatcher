@@ -29,13 +29,19 @@ export function JobMatchList({
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
-      <ul className="mt-5 flex flex-col gap-4">
-        {matches.map((match, index) => (
-          <li key={match.id}>
-            <JobMatchStrip match={match} index={index} />
-          </li>
-        ))}
-      </ul>
+      {matches.length === 0 ? (
+        <p className="mt-5 rounded-2xl border border-white/10 bg-white/5 px-5 py-4 text-sm text-white/60">
+          No live ads matched this profile. Replace the CV with one that lists a job title and a city.
+        </p>
+      ) : (
+        <ul className="mt-5 flex flex-col gap-4">
+          {matches.map((match, index) => (
+            <li key={match.id}>
+              <JobMatchStrip match={match} index={index} />
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }
