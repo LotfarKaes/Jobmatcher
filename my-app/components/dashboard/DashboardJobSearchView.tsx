@@ -293,7 +293,7 @@ function JobAdCard({ ad }: { ad: JobAd }) {
           </h3>
           <p className="mt-1 text-sm text-white/70">
             {ad.employerName}
-            {ad.municipality ? ` · ${ad.municipality}` : ""}
+            {ad.city ? ` · ${ad.city}` : ""}
           </p>
         </div>
 
@@ -389,38 +389,38 @@ function Chevron() {
   );
 }
 
-function BuildingIcon() {
-  return (
-    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-      <path
-        fillRule="evenodd"
-        d="M4 4a2 2 0 0 1 2-2h5.5A1.5 1.5 0 0 1 13 3.5V4h1a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4Zm2 .5h4V4H6v.5ZM8 8a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm-.75 3.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75ZM8 13a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm3.25-4.25a.75.75 0 0 1 .75-.75H14a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1-.75-.75ZM12 10.5a.75.75 0 0 0 0 1.5h2a.75.75 0 0 0 0-1.5h-2Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
+// function BuildingIcon() {
+//   return (
+//     <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+//       <path
+//         fillRule="evenodd"
+//         d="M4 4a2 2 0 0 1 2-2h5.5A1.5 1.5 0 0 1 13 3.5V4h1a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4Zm2 .5h4V4H6v.5ZM8 8a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm-.75 3.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75ZM8 13a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm3.25-4.25a.75.75 0 0 1 .75-.75H14a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1-.75-.75ZM12 10.5a.75.75 0 0 0 0 1.5h2a.75.75 0 0 0 0-1.5h-2Z"
+//         clipRule="evenodd"
+//       />
+//     </svg>
+//   );
+// }
 
-function PinIcon() {
-  return (
-    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-      <path
-        fillRule="evenodd"
-        d="M9.69 18.933a.75.75 0 0 1-.38 0C6.5 17.9 3 14.6 3 9.5a7 7 0 1 1 14 0c0 5.1-3.5 8.4-6.31 9.433ZM10 11.25a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
+// function PinIcon() {
+//   return (
+//     <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+//       <path
+//         fillRule="evenodd"
+//         d="M9.69 18.933a.75.75 0 0 1-.38 0C6.5 17.9 3 14.6 3 9.5a7 7 0 1 1 14 0c0 5.1-3.5 8.4-6.31 9.433ZM10 11.25a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"
+//         clipRule="evenodd"
+//       />
+//     </svg>
+//   );
+// }
 
-function ClockIcon() {
-  return (
-    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-      <path
-        fillRule="evenodd"
-        d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-12.25a.75.75 0 0 0-1.5 0v4.5c0 .2.08.39.22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28V5.75Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
+// function ClockIcon() {
+//   return (
+//     <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+//       <path
+//         fillRule="evenodd"
+//         d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-12.25a.75.75 0 0 0-1.5 0v4.5c0 .2.08.39.22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28V5.75Z"
+//         clipRule="evenodd"
+//       />
+//     </svg>
+//   );
+// }
