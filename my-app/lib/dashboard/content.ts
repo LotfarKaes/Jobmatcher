@@ -12,6 +12,7 @@ export type DashboardNavItem = {
   id: DashboardNavId;
   label: string;
   description: string;
+  href: string;
 };
 
 export const DASHBOARD_NAV: DashboardNavItem[] = [
@@ -19,33 +20,49 @@ export const DASHBOARD_NAV: DashboardNavItem[] = [
     id: "dashboard",
     label: "Job search",
     description: "Search openings by role, company, or keyword",
+    href: "/dashboard",
   },
   {
     id: "job-search",
     label: "AI match",
     description: "Four roles ranked against your profile (demo data).",
+    href: "/dashboard/ai-match",
   },
   {
     id: "kanban",
     label: "Kanban board",
     description: "Pipeline stats, export, and application board",
+    href: "/dashboard/kanban",
   },
   {
     id: "interview",
     label: "Interview prep",
     description: "Notes and upcoming sessions",
+    href: "/dashboard/interview",
   },
   {
     id: "cv",
     label: "My CV",
     description: "Profiles and uploads",
+    href: "/dashboard/cv",
   },
   {
     id: "settings",
     label: "Settings",
     description: "Account preferences",
+    href: "/dashboard/settings",
   },
 ];
+
+/** Menu row for the current address. `/dashboard` matches only that exact page. */
+export function dashboardNavFromPath(pathname: string): DashboardNavItem {
+  const match = DASHBOARD_NAV.find((item) =>
+    item.href === "/dashboard"
+      ? pathname === "/dashboard"
+      : pathname === item.href || pathname.startsWith(`${item.href}/`),
+  );
+  return match ?? DASHBOARD_NAV[0];
+}
 
 export const DASHBOARD_STATS = [
   {
