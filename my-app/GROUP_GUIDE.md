@@ -237,7 +237,7 @@ DashboardApp  (client)
 
 | Menu id | Label | What you see today |
 |---------|--------|-------------------|
-| `dashboard` | Job search | Search bar (demo) |
+| `dashboard` | Job search | Live Platsbanken ads. Beginner walkthrough: [JOB_ADS.md](./JOB_ADS.md) |
 | `job-search` | AI match | Saved roles deep match + 4 strips |
 | `kanban` | Kanban board | 3 stat cards + 5-column pipeline |
 | `interview` | Interview prep | Placeholder |
