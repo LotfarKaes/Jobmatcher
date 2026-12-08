@@ -1,6 +1,13 @@
 "use client";
+import { MatchVelocityPanel } from "./MatchVelocityPanel";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  loadKanbanBoard,
+  saveKanbanBoard,
+  type KanbanBoardState,
+} from "@/lib/dashboard/kanban-storage";
 
-import { useCallback, useMemo, useState, type FormEvent } from "react";
+
 import {
   DndContext,
   DragOverlay,
@@ -39,15 +46,19 @@ type Selection = {
   stageId: KanbanStageId;
 } | null;
 
-function copyInitialBoard(): BoardState {
-  return {
-    saved: [...KANBAN_CARDS.saved],
-    applied: [...KANBAN_CARDS.applied],
-    interview: [...KANBAN_CARDS.interview],
-    offer: [...KANBAN_CARDS.offer],
-    rejected: [...KANBAN_CARDS.rejected],
-  };
+// function copyInitialBoard(): BoardState {
+//   return {
+//     saved: [...KANBAN_CARDS.saved],
+//     applied: [...KANBAN_CARDS.applied],
+//     interview: [...KANBAN_CARDS.interview],
+//     offer: [...KANBAN_CARDS.offer],
+//     rejected: [...KANBAN_CARDS.rejected],
+//   };
+// }
+function copyInitialBoard(): KanbanBoardState {
+  return loadKanbanBoard();
 }
+
 
 export function KanbanBoard() {
   const [board, setBoard] = useState<BoardState>(copyInitialBoard);
@@ -58,6 +69,8 @@ export function KanbanBoard() {
   const [tierFilter, setTierFilter] = useState<TierFilter>("All");
   const [sortBy, setSortBy] = useState<SortOption>("Recent");
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [showVelocity, setShowVelocity] = useState(false);
+
 
   const [company, setCompany] = useState("");
   const [title, setTitle] = useState("");
@@ -234,17 +247,22 @@ export function KanbanBoard() {
       <p id="kanban-board-heading" className="sr-only">
         Application pipeline and tracker
       </p>
-      <KanbanToolbar
-        query={searchQuery}
-        onQueryChange={setSearchQuery}
-        statusFilter={statusFilter}
-        onStatusChange={setStatusFilter}
-        tierFilter={tierFilter}
-        onTierChange={setTierFilter}
-        sortBy={sortBy}
-        onSortChange={setSortBy}
-        onAddClick={() => setIsAddModalOpen(true)}
-      />
+      
+       <KanbanToolbar
+     query={searchQuery}
+     onQueryChange={setSearchQuery}
+     statusFilter={statusFilter}
+     onStatusChange={setStatusFilter}
+     tierFilter={tierFilter}
+     onTierChange={setTierFilter}
+     sortBy={sortBy}
+     onSortChange={setSortBy}
+     showVelocity={showVelocity}
+     onToggleVelocity={() => setShowVelocity((prev) => !prev)}
+     onAddClick={() => setIsAddModalOpen(true)}
+   />
+
+   {showVelocity ? <MatchVelocityPanel board={board} /> : null}
 
       <DndContext
         sensors={sensors}

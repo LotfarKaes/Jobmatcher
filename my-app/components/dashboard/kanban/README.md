@@ -15,3 +15,8 @@
   - **Status filter:** Switch between `All`, `Active` (hides Rejected), and `Closed` (Offer & Rejected).
   - **Tier filter:** Filter applications by AI Match score (`High 85%+` vs `Mid <85%`).
   - **Sort:** Sort cards within each column by `Recent`, `Match %`, or `Company` (A–Z), plus a one-click **Reset filters** button.
+- **Match Velocity Analytics (`MatchVelocityPanel.tsx`, `KanbanToolbar.tsx`)**
+  - Connected the **Match velocity** button to toggle a real-time analytics panel displaying **Average AI Match %**, **Interview Conversion rate**, **Active Pipeline count**, and a stage distribution progress bar.
+
+- **Save Jobs from Search to Kanban (`DashboardJobSearchView.tsx`, `lib/dashboard/kanban-storage.ts`)**
+  - Added a **+ Save to Kanban** action button to Platsbanken job search cards so users can save listings directly to the **Saved** column with `localStorage` persistence.

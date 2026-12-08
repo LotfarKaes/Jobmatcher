@@ -13,6 +13,8 @@ type KanbanToolbarProps = {
   onTierChange: (value: TierFilter) => void;
   sortBy: SortOption;
   onSortChange: (value: SortOption) => void;
+  showVelocity: boolean;
+  onToggleVelocity: () => void;
   onAddClick: () => void;
 };
 
@@ -25,6 +27,8 @@ export function KanbanToolbar({
   onTierChange,
   sortBy,
   onSortChange,
+  showVelocity,
+  onToggleVelocity,
   onAddClick,
 }: KanbanToolbarProps) {
   const hasActiveFilters =
@@ -46,9 +50,15 @@ export function KanbanToolbar({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-sm font-semibold text-white/80 transition hover:border-brand/40 hover:text-white"
+            onClick={onToggleVelocity}
+            aria-pressed={showVelocity}
+            className={`rounded-xl border px-4 py-2 text-sm font-semibold transition ${
+              showVelocity
+                ? "border-accent bg-accent/15 text-accent shadow-[0_0_16px_rgba(250,204,21,0.18)]"
+                : "border-white/15 bg-white/5 text-white/80 hover:border-brand/40 hover:text-white"
+            }`}
           >
-            Match velocity
+            {showVelocity ? "Hide velocity" : "Match velocity"}
           </button>
           <button
             type="button"

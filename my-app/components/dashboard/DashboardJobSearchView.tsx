@@ -6,6 +6,12 @@ import { SWEDISH_COUNTIES } from "@/lib/jobtech/counties";
 import { JOB_TYPES } from "@/lib/jobtech/job-types";
 import { SWEDISH_MUNICIPALITIES } from "@/lib/jobtech/municipalities";
 import { IconSearch } from "./DashboardIcons";
+import {
+  addJobAdToKanban,
+  isAdSavedInKanban,
+  loadKanbanBoard,
+} from "@/lib/dashboard/kanban-storage";
+
 
 const PAGE_SIZE = 20;
 
@@ -256,46 +262,76 @@ export function DashboardJobSearchView() {
 }
 
 function JobAdCard({ ad }: { ad: JobAd }) {
-  const className =
-    "glass-panel block rounded-2xl px-4 py-4 transition hover:border-accent/40 sm:px-5";
-  const body = (
-    <>
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-[15px] font-semibold leading-snug text-white">{ad.headline}</h3>
-        <span className="max-w-[9rem] shrink-0 rounded-full bg-accent/15 px-2.5 py-0.5 text-center text-[11px] font-semibold leading-tight text-accent ring-1 ring-accent/30">
-          {ad.occupation}
-        </span>
-      </div>
-      <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-white/55">
-        <span className="inline-flex items-center gap-1.5">
-          <BuildingIcon />
-          {ad.employerName}
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <PinIcon />
-          {ad.city}
-        </span>
-        {ad.posted ? (
-          <span className="inline-flex items-center gap-1.5">
-            <ClockIcon />
-            {ad.posted}
-          </span>
-        ) : null}
-      </p>
-      {ad.salary ? <p className="mt-2 text-xs text-white/45">{ad.salary}</p> : null}
-    </>
-  );
+  const [saved, setSaved] = useState(false);
 
-  if (!ad.url) {
-    return <article className={className}>{body}</article>;
-  }
+  useEffect(() => {
+    setSaved(isAdSavedInKanban(loadKanbanBoard(), ad.id));
+  }, [ad.id]);
+
+  const handleSave = () => {
+    addJobAdToKanban(ad);
+    setSaved(true);
+  };
 
   return (
-    <a href={ad.url} target="_blank" rel="noopener noreferrer" className={className}>
-      {body}
-    </a>
+    <article className="rounded-2xl border border-white/10 bg-midnight-card/70 p-4 transition hover:border-accent/40 sm:p-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0">
+          <h3 className="text-base font-bold text-white">
+            {ad.url ? (
+              <a
+                href={ad.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-accent"
+              >
+                {ad.headline}
+              </a>
+            ) : (
+              ad.headline
+            )}
+          </h3>
+          <p className="mt-1 text-sm text-white/70">
+            {ad.employerName}
+            {ad.city ? ` · ${ad.city}` : ""}
+          </p>
+        </div>
+
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {ad.url ? (
+            <a
+              href={ad.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:border-white/30 hover:text-white"
+            >
+              View ad ↗
+            </a>
+          ) : null}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={saved}
+            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+              saved
+                ? "cursor-default border border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
+                : "bg-accent text-midnight shadow-glow-yellow hover:bg-accent-bright active:scale-95"
+            }`}
+          >
+            {saved ? "✓ Saved to Kanban" : "+ Save to Kanban"}
+          </button>
+        </div>
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-white/50">
+        {ad.occupation ? <span>{ad.occupation}</span> : null}
+        {ad.posted ? <span>· Posted {ad.posted}</span> : null}
+        {ad.salary ? <span>· {ad.salary}</span> : null}
+      </div>
+    </article>
   );
 }
+
 
 function SkeletonList() {
   return (
@@ -353,38 +389,38 @@ function Chevron() {
   );
 }
 
-function BuildingIcon() {
-  return (
-    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-      <path
-        fillRule="evenodd"
-        d="M4 4a2 2 0 0 1 2-2h5.5A1.5 1.5 0 0 1 13 3.5V4h1a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4Zm2 .5h4V4H6v.5ZM8 8a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm-.75 3.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75ZM8 13a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm3.25-4.25a.75.75 0 0 1 .75-.75H14a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1-.75-.75ZM12 10.5a.75.75 0 0 0 0 1.5h2a.75.75 0 0 0 0-1.5h-2Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
+// function BuildingIcon() {
+//   return (
+//     <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+//       <path
+//         fillRule="evenodd"
+//         d="M4 4a2 2 0 0 1 2-2h5.5A1.5 1.5 0 0 1 13 3.5V4h1a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4Zm2 .5h4V4H6v.5ZM8 8a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm-.75 3.25a.75.75 0 0 1 .75-.75h.5a.75.75 0 0 1 0 1.5H8a.75.75 0 0 1-.75-.75ZM8 13a.75.75 0 0 0 0 1.5h.5a.75.75 0 0 0 0-1.5H8Zm3.25-4.25a.75.75 0 0 1 .75-.75H14a.75.75 0 0 1 0 1.5h-2a.75.75 0 0 1-.75-.75ZM12 10.5a.75.75 0 0 0 0 1.5h2a.75.75 0 0 0 0-1.5h-2Z"
+//         clipRule="evenodd"
+//       />
+//     </svg>
+//   );
+// }
 
-function PinIcon() {
-  return (
-    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-      <path
-        fillRule="evenodd"
-        d="M9.69 18.933a.75.75 0 0 1-.38 0C6.5 17.9 3 14.6 3 9.5a7 7 0 1 1 14 0c0 5.1-3.5 8.4-6.31 9.433ZM10 11.25a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
+// function PinIcon() {
+//   return (
+//     <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+//       <path
+//         fillRule="evenodd"
+//         d="M9.69 18.933a.75.75 0 0 1-.38 0C6.5 17.9 3 14.6 3 9.5a7 7 0 1 1 14 0c0 5.1-3.5 8.4-6.31 9.433ZM10 11.25a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"
+//         clipRule="evenodd"
+//       />
+//     </svg>
+//   );
+// }
 
-function ClockIcon() {
-  return (
-    <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-      <path
-        fillRule="evenodd"
-        d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-12.25a.75.75 0 0 0-1.5 0v4.5c0 .2.08.39.22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28V5.75Z"
-        clipRule="evenodd"
-      />
-    </svg>
-  );
-}
+// function ClockIcon() {
+//   return (
+//     <svg className="h-3.5 w-3.5 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
+//       <path
+//         fillRule="evenodd"
+//         d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm.75-12.25a.75.75 0 0 0-1.5 0v4.5c0 .2.08.39.22.53l2.5 2.5a.75.75 0 1 0 1.06-1.06l-2.28-2.28V5.75Z"
+//         clipRule="evenodd"
+//       />
+//     </svg>
+//   );
+// }
