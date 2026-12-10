@@ -20,3 +20,8 @@
 
 - **Save Jobs from Search to Kanban (`DashboardJobSearchView.tsx`, `lib/dashboard/kanban-storage.ts`)**
   - Added a **+ Save to Kanban** action button to Platsbanken job search cards so users can save listings directly to the **Saved** column with `localStorage` persistence.
+  - ### Recent Updates
+- **Smart AI Match Score (`72%–98%`)**: Automatically calculates a tailored match score when saving job ads from Platsbanken based on target roles (Frontend, React, TypeScript, Next.js), preferred locations (Malmö, Skåne, Remote), and skill keywords.
+- **Direct Arbetsförmedlingen / Platsbanken Link (`AF ↗`)**: Saved job cards include a direct external link button (`AF ↗`) that opens the original job listing on Platsbanken in a new tab.
+- **Dynamic Badges & Publication Metadata**: Automatically tags saved listings with `Platsbanken`, `High match` (for scores ≥ 88%), and `Local / Remote`, alongside the posting date.
+

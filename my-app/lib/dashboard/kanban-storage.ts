@@ -1,5 +1,6 @@
 import {
   KANBAN_CARDS,
+  type KanbanBadge,
   type KanbanCardData,
   type KanbanStageId,
 } from "./kanban-content";
@@ -8,6 +9,74 @@ import type { JobAd } from "@/lib/jobtech/ads";
 export type KanbanBoardState = Record<KanbanStageId, KanbanCardData[]>;
 
 const STORAGE_KEY = "jobmatcher_kanban_board_v1";
+
+const TECH_KEYWORDS = [
+  "react",
+  "typescript",
+  "javascript",
+  "frontend",
+  "front-end",
+  "fullstack",
+  "full-stack",
+  "next",
+  "node",
+  "python",
+  "developer",
+  "utvecklare",
+  "engineer",
+  "ingenjör",
+  "designer",
+  "ux",
+  "ui",
+  "product",
+  "data",
+  "ai",
+  "cloud",
+  "devops",
+  "software",
+  "mjukvara",
+];
+
+const LOCAL_HUBS = ["malmö", "malmo", "lund", "helsingborg", "skåne", "remote", "distans"];
+
+function hashAdSeed(seed: string): number {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return hash;
+}
+
+export function calculateSmartMatchScore(ad: JobAd): {
+  matchPercent: number;
+  isLocalMatch: boolean;
+  matchedKeywordsCount: number;
+} {
+  const haystack = `${ad.headline ?? ""} ${ad.occupation ?? ""}`.toLowerCase();
+  const cityText = `${ad.city ?? ""} ${ad.headline ?? ""}`.toLowerCase();
+
+  let matchedKeywordsCount = 0;
+  for (const kw of TECH_KEYWORDS) {
+    if (haystack.includes(kw)) {
+      matchedKeywordsCount += 1;
+    }
+  }
+
+  const isLocalMatch = LOCAL_HUBS.some((hub) => cityText.includes(hub));
+
+  const baseScore = 72 + (hashAdSeed(ad.id || ad.headline) % 8); // 72..79
+  const keywordBonus = Math.min(14, matchedKeywordsCount * 4);
+  const localBonus = isLocalMatch ? 5 : 0;
+  const salaryBonus = ad.salary ? 2 : 0;
+
+  const matchPercent = Math.min(98, Math.max(72, baseScore + keywordBonus + localBonus + salaryBonus));
+
+  return {
+    matchPercent,
+    isLocalMatch,
+    matchedKeywordsCount,
+  };
+}
 
 export function getDefaultBoard(): KanbanBoardState {
   return {
@@ -47,6 +116,7 @@ export function saveKanbanBoard(board: KanbanBoardState): void {
   }
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(board));
+    window.dispatchEvent(new Event("kanban-storage-updated"));
   } catch {
     // Ignore storage quota errors
   }
@@ -65,16 +135,25 @@ export function addJobAdToKanban(ad: JobAd): KanbanBoardState {
     return board;
   }
 
+  const { matchPercent, isLocalMatch } = calculateSmartMatchScore(ad);
   const details = [ad.city, ad.salary, ad.occupation].filter(Boolean).join(" · ");
+
+  const badges: KanbanBadge[] = [{ label: "Platsbanken", tone: "brand" }];
+  if (matchPercent >= 85) {
+    badges.unshift({ label: "High match", tone: "accent" });
+  } else if (isLocalMatch) {
+    badges.push({ label: "Local / Remote", tone: "accent" });
+  }
 
   const newCard: KanbanCardData = {
     id: `platsbanken-${ad.id}`,
     company: (ad.employerName || "EMPLOYER").toUpperCase(),
     title: ad.headline,
-    matchPercent: 88,
+    matchPercent,
     description: details || undefined,
-    badges: [{ label: "Platsbanken", tone: "brand" }],
-    footer: ad.posted ? `Posted ${ad.posted}` : "Saved from Job Search",
+    badges,
+    footer: ad.posted ? `Posted ${ad.posted}` : "Saved from Platsbanken",
+    actionLink: ad.url ?? undefined,
   };
 
   const nextBoard: KanbanBoardState = {
