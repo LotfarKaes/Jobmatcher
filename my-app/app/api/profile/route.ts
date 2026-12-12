@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { extractCvText } from "@/lib/cv/extract-text";
-import { buildCvProfile, isCvProfile } from "@/lib/cv/profile";
+import { buildCvProfile, isCvProfile, pickCvText } from "@/lib/cv/profile";
 import { readProfile, writeProfile } from "@/lib/cv/profile-store";
 import { createClient } from "@/lib/supabase/server";
 
@@ -15,7 +15,7 @@ export async function POST(request: Request) {
   const userId = await currentUserId();
   if (!userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
 
-  let body: { name?: unknown; mimeType?: unknown; dataBase64?: unknown };
+  let body: { name?: unknown; mimeType?: unknown; dataBase64?: unknown; text?: unknown };
   try {
     body = await request.json();
   } catch {
@@ -34,7 +34,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Use a PDF or Word file under 8 MB" }, { status: 400 });
   }
 
-  const text = extractCvText(buffer, name, mimeType);
+  const serverText = extractCvText(buffer, name, mimeType);
+  const clientText = typeof body.text === "string" ? body.text : "";
+  const text = pickCvText(serverText, clientText);
   if (text.trim().length < 40) {
     return NextResponse.json(
       { error: "Could not read enough text from that CV. Use a text-based PDF or a Word file." },

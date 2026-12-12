@@ -58,7 +58,7 @@ export function useStoredCv() {
         CV_STORAGE_KEY,
         JSON.stringify({ name: next.name, size: next.size, type: next.type, text: next.text }),
       );
-      const saved = await saveProfile(file);
+      const saved = await saveProfile(file, next.text);
       setProfile(saved);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not read that file.");
@@ -70,12 +70,12 @@ export function useStoredCv() {
   return { cv, profile, error, reading, openPicker, inputRef, onFile };
 }
 
-async function saveProfile(file: File): Promise<CvProfile> {
+async function saveProfile(file: File, text: string): Promise<CvProfile> {
   const dataBase64 = await fileToBase64(file);
   const response = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: file.name, mimeType: file.type, dataBase64 }),
+    body: JSON.stringify({ name: file.name, mimeType: file.type, dataBase64, text }),
   });
   const body: unknown = await response.json();
   if (!response.ok || !isRecord(body) || !isProfile(body.profile)) {

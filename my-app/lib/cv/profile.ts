@@ -1,5 +1,6 @@
 import { SWEDISH_COUNTIES } from "@/lib/jobtech/counties";
 import { SWEDISH_MUNICIPALITIES } from "@/lib/jobtech/municipalities";
+import { keywordsFromCvText, labelizeKeyword } from "./keywords";
 import { JOB_TYPE_TERMS, LANGUAGE_TERMS, SKILL_TERMS, TITLE_TERMS, findGroups, hasTerm } from "./terms";
 
 const SKIP_CITIES = new Set(["berg", "ale"]);
@@ -18,8 +19,15 @@ export type CvProfile = {
 
 export function buildCvProfile(text: string, fileName: string): CvProfile {
   const haystack = text.toLowerCase();
-  const skills = findGroups(haystack, SKILL_TERMS, 12);
-  const titles = findGroups(haystack, TITLE_TERMS, 3);
+  let skills = findGroups(haystack, SKILL_TERMS, 12);
+  let titles = findGroups(haystack, TITLE_TERMS, 3);
+  if (skills.length === 0 && titles.length === 0) {
+    const keywords = keywordsFromCvText(text, 8);
+    if (keywords.length > 0) {
+      skills = keywords.slice(0, 6).map(labelizeKeyword);
+      titles = [keywords.slice(0, 2).map(labelizeKeyword).join(" ")];
+    }
+  }
   const languages = findGroups(haystack, LANGUAGE_TERMS, 4);
   const place = findPlace(haystack);
   const jobType = JOB_TYPE_TERMS.find((item) => item.terms.some((term) => hasTerm(haystack, term)))?.id ?? null;
@@ -61,6 +69,31 @@ export function profileQuery(profile: CvProfile): string {
   if (lead.length > 0) return lead.join(" ");
   if (profile.titles[0]) return profile.titles[0];
   return "";
+}
+
+/** Prefer the extraction that yields more recognized profile fields. */
+export function pickCvText(serverText: string, clientText: string): string {
+  const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+  const server = normalize(serverText);
+  const client = normalize(clientText);
+  if (server.length < 40 && client.length >= 40) return client;
+  if (client.length < 40 && server.length >= 40) return server;
+  if (server.length < 40 && client.length < 40) return server.length >= client.length ? server : client;
+
+  const serverScore = profileSignal(server);
+  const clientScore = profileSignal(client);
+  if (clientScore > serverScore) return client;
+  if (serverScore > clientScore) return server;
+  return client.length > server.length ? client : server;
+}
+
+function profileSignal(text: string): number {
+  const haystack = text.toLowerCase();
+  const skills = findGroups(haystack, SKILL_TERMS, 12).length;
+  const titles = findGroups(haystack, TITLE_TERMS, 3).length;
+  const languages = findGroups(haystack, LANGUAGE_TERMS, 4).length;
+  const keywords = keywordsFromCvText(text, 6).length;
+  return skills * 4 + titles * 5 + languages + keywords;
 }
 
 export function isCvProfile(value: unknown): value is CvProfile {

@@ -27,7 +27,8 @@ export const SKILL_TERMS: TermGroup[] = [
   { label: "Kubernetes", terms: ["kubernetes"] },
   { label: "Linux", terms: ["linux"] },
   { label: "SAP", terms: ["sap"] },
-  { label: "Kundservice", terms: ["kundservice", "customer service", "kundtjänst"] },
+  { label: "Kundservice", terms: ["kundservice", "customer service", "kundtjänst", "kundsupport"] },
+  { label: "Administration", terms: ["administration", "administrativ", "administratör", "administrator"] },
   { label: "Försäljning", terms: ["försäljning", "forsaljning", "sales"] },
   { label: "Redovisning", terms: ["redovisning", "bokföring", "accounting"] },
   { label: "Ekonomi", terms: ["ekonomi", "ekonom"] },
@@ -61,7 +62,10 @@ export const TITLE_TERMS: TermGroup[] = [
   { label: "Ekonom", terms: ["ekonom", "redovisningsekonom", "accountant"] },
   { label: "Lagerarbetare", terms: ["lagerarbetare", "warehouse worker"] },
   { label: "Projektledare", terms: ["projektledare", "project manager"] },
-  { label: "Kundtjänst", terms: ["kundtjänstmedarbetare", "kundtjanst"] },
+  { label: "Kundtjänst", terms: ["kundtjänstmedarbetare", "kundtjanst", "kundservice"] },
+  { label: "Administratör", terms: ["administratör", "administrator", "administrativ assistent"] },
+  { label: "Receptionist", terms: ["receptionist", "reception"] },
+  { label: "Butiksmedarbetare", terms: ["butiksmedarbetare", "butikssäljare", "butiksbiträde"] },
 ];
 
 export const LANGUAGE_TERMS: TermGroup[] = [

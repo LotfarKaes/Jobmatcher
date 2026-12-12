@@ -87,6 +87,10 @@ function ascii85Decode(input: string): Buffer {
 
 function literalStrings(raw: string): string {
   const parts: string[] = [];
+  for (const decoded of hexStrings(raw)) {
+    if (/[A-Za-zÅÄÖåäö]{3}/.test(decoded)) parts.push(decoded);
+    if (parts.join(" ").length > 24_000) return parts.join(" ");
+  }
   const pattern = /\((?:\\.|[^\\)]){2,}\)/g;
   for (const match of raw.matchAll(pattern)) {
     const decoded = match[0]
@@ -103,6 +107,29 @@ function literalStrings(raw: string): string {
   }
   const joined = parts.join(" ");
   return joined.length >= 40 ? joined : readableRuns(raw);
+}
+
+function hexStrings(raw: string): string[] {
+  const out: string[] = [];
+  for (const match of raw.matchAll(/<([0-9A-Fa-f]{8,})>/g)) {
+    const hex = match[1];
+    if (hex.length % 2 !== 0) continue;
+    let decoded = "";
+    for (let index = 0; index < hex.length; index += 2) {
+      decoded += String.fromCharCode(Number.parseInt(hex.slice(index, index + 2), 16));
+    }
+    if (hex.length >= 8 && hex.slice(0, 4).toLowerCase() === "feff") {
+      let wide = "";
+      for (let index = 4; index + 3 < hex.length; index += 4) {
+        const code = Number.parseInt(hex.slice(index, index + 4), 16);
+        if (code) wide += String.fromCharCode(code);
+      }
+      if (wide.trim()) decoded = wide;
+    }
+    decoded = decoded.replace(/\u0000/g, " ").replace(/\s+/g, " ").trim();
+    if (decoded.length >= 3) out.push(decoded);
+  }
+  return out;
 }
 
 function readableRuns(raw: string): string {

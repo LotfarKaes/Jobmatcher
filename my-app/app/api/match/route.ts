@@ -22,7 +22,8 @@ export async function POST() {
   if (profile.skills.length === 0 && profile.titles.length === 0) {
     return NextResponse.json(
       {
-        error: "The CV was saved, but no skills or job titles were recognized. Upload a CV that lists them in text.",
+        error:
+          "The CV was saved, but no skills or job titles were recognized. Upload a text-based PDF or Word file, or replace the CV to refresh your profile.",
         profile,
       },
       { status: 422 },
