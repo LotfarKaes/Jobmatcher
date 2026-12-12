@@ -25,7 +25,7 @@ export function JobMatchList({
           <h2 id="job-matches-heading" className="text-lg font-bold text-white sm:text-xl">
             Saved roles <span className="text-accent">deep match</span>
           </h2>
-          <p className="mt-1 text-sm text-white/55">{description}</p>
+          {description ? <p className="mt-1 text-sm text-white/55">{description}</p> : null}
         </div>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>

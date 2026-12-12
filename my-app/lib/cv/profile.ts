@@ -15,6 +15,11 @@ export type CvProfile = {
   cityCode: string | null;
   regionCode: string | null;
   jobType: string | null;
+  /** Short phrases for Platsbanken search (often from Groq). */
+  searchQueries?: string[];
+  parsedWith?: "dictionary" | "groq";
+  groqModel?: string;
+  parseWarning?: string;
 };
 
 export function buildCvProfile(text: string, fileName: string): CvProfile {
@@ -29,7 +34,7 @@ export function buildCvProfile(text: string, fileName: string): CvProfile {
     }
   }
   const languages = findGroups(haystack, LANGUAGE_TERMS, 4);
-  const place = findPlace(haystack);
+  const place = resolvePlace(text, null);
   const jobType = JOB_TYPE_TERMS.find((item) => item.terms.some((term) => hasTerm(haystack, term)))?.id ?? null;
 
   return {
@@ -38,11 +43,30 @@ export function buildCvProfile(text: string, fileName: string): CvProfile {
     skills,
     titles,
     languages,
-    city: place?.city ?? null,
-    cityCode: place?.cityCode ?? null,
-    regionCode: place?.regionCode ?? null,
+    city: place.city,
+    cityCode: place.cityCode,
+    regionCode: place.regionCode,
     jobType,
+    parsedWith: "dictionary",
   };
+}
+
+/** Resolve municipality/region codes from CV text and an optional LLM city name. */
+export function enrichPlace(text: string, cityHint: string | null) {
+  return resolvePlace(text, cityHint);
+}
+
+function resolvePlace(
+  text: string,
+  cityHint: string | null,
+): { city: string | null; cityCode: string | null; regionCode: string | null } {
+  const haystack = `${text} ${cityHint ?? ""}`.toLowerCase();
+  const fromText = findPlace(haystack);
+  if (fromText) {
+    return { city: fromText.city, cityCode: fromText.cityCode, regionCode: fromText.regionCode };
+  }
+  if (cityHint) return { city: cityHint, cityCode: null, regionCode: null };
+  return { city: null, cityCode: null, regionCode: null };
 }
 
 function findPlace(text: string): { city: string; cityCode: string | null; regionCode: string } | null {

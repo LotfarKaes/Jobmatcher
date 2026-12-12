@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import type { DashboardJobMatch } from "@/lib/dashboard/content";
-import type { CvProfile } from "@/lib/cv/profile";
 import { JobMatchList } from "./JobMatchList";
 import { CvFileInput, useStoredCv } from "./useStoredCv";
 
@@ -40,7 +39,7 @@ export function DashboardAiMatchView() {
           setMatching(false);
         }
       } catch (caught) {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted || isAbortError(caught)) return;
         setLive(null);
         setMatchError(caught instanceof Error ? caught.message : "Could not match that profile");
         setMatching(false);
@@ -52,19 +51,21 @@ export function DashboardAiMatchView() {
   }, [profile]);
 
   const showingLive = live !== null;
-  const description = showingLive && profile ? profileSummary(profile) : DEMO_DESCRIPTION;
+  const hasError = Boolean(matchError || error);
+  const description = showingLive ? "" : hasError ? "Upload or replace your CV to load live matches." : DEMO_DESCRIPTION;
+  const listMatches = showingLive ? live : hasError ? [] : undefined;
 
   return (
     <>
       <CvFileInput inputRef={inputRef} onFile={(file) => void onFile(file)} />
-      {matchError || error ? (
+      {hasError ? (
         <p className="mb-3 text-sm text-rose-300" role="alert">
-          {matchError || error} The sample matches stay on screen.
+          {matchError || error}
         </p>
       ) : null}
       <JobMatchList
         className="mt-0"
-        matches={showingLive ? live : undefined}
+        matches={listMatches}
         description={description}
         action={
           <button
@@ -81,11 +82,10 @@ export function DashboardAiMatchView() {
   );
 }
 
-function profileSummary(profile: CvProfile): string {
-  const focus = [...profile.titles.slice(0, 1), ...profile.skills.slice(0, 4)].join(", ");
-  const place = profile.city ? ` in ${profile.city}` : "";
-  const lead = focus ? `${focus}${place}` : profile.fileName;
-  return `Saved profile from ${profile.fileName}: ${lead}. Live Platsbanken ads ranked against that profile.`;
+function isAbortError(caught: unknown): boolean {
+  return caught instanceof DOMException
+    ? caught.name === "AbortError"
+    : caught instanceof Error && caught.name === "AbortError";
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

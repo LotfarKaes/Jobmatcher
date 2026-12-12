@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
+import { assembleCvProfile } from "@/lib/cv/assemble-profile";
+import { extractCvTextAsync } from "@/lib/cv/extract-text-async";
 import { extractCvText } from "@/lib/cv/extract-text";
-import { buildCvProfile, isCvProfile, pickCvText } from "@/lib/cv/profile";
-import { readProfile, writeProfile } from "@/lib/cv/profile-store";
+import { isCvProfile, pickCvText } from "@/lib/cv/profile";
+import { deleteProfile, readProfile, writeProfile } from "@/lib/cv/profile-store";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET() {
@@ -34,22 +36,41 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Use a PDF or Word file under 8 MB" }, { status: 400 });
   }
 
-  const serverText = extractCvText(buffer, name, mimeType);
+  const serverText = await extractCvTextAsync(buffer, name, mimeType);
   const clientText = typeof body.text === "string" ? body.text : "";
-  const text = pickCvText(serverText, clientText);
+  let text = pickCvText(serverText, clientText);
   if (text.trim().length < 40) {
-    return NextResponse.json(
-      { error: "Could not read enough text from that CV. Use a text-based PDF or a Word file." },
-      { status: 422 },
-    );
+    const retry = pickCvText(extractCvText(buffer, name, mimeType), clientText);
+    if (retry.trim().length < 40) {
+      return NextResponse.json(
+        {
+          error:
+            "Could not read enough text from that CV. Use a text-based PDF or Word file, or export from Word/Google Docs.",
+        },
+        { status: 422 },
+      );
+    }
+    text = retry;
   }
 
-  const profile = buildCvProfile(text, name);
+  const { profile, groqError } = await assembleCvProfile(text, name);
   if (!isCvProfile(profile)) {
     return NextResponse.json({ error: "Could not build a profile" }, { status: 422 });
   }
-  await writeProfile(userId, profile);
-  return NextResponse.json({ profile });
+  const toSave = groqError ? { ...profile, parseWarning: groqError.slice(0, 280) } : profile;
+  await writeProfile(userId, toSave);
+  return NextResponse.json({
+    profile: toSave,
+    groqConfigured: Boolean(process.env.GROQ_API_KEY?.trim()),
+    groqError,
+  });
+}
+
+export async function DELETE() {
+  const userId = await currentUserId();
+  if (!userId) return NextResponse.json({ error: "Sign in required" }, { status: 401 });
+  await deleteProfile(userId);
+  return NextResponse.json({ ok: true });
 }
 
 async function currentUserId(): Promise<string | null> {

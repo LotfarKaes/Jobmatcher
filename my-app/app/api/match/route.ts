@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { profileCanMatch } from "@/lib/cv/assemble-profile";
 import { matchFromScore, rankAdsForProfile } from "@/lib/cv/rank-ads";
 import { readProfile } from "@/lib/cv/profile-store";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,7 @@ export async function POST() {
   if (!profile) {
     return NextResponse.json({ error: "Upload a CV to build your profile" }, { status: 404 });
   }
-  if (profile.skills.length === 0 && profile.titles.length === 0) {
+  if (!profileCanMatch(profile)) {
     return NextResponse.json(
       {
         error:

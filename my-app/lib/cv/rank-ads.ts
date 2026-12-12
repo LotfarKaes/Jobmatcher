@@ -22,7 +22,10 @@ export async function rankAdsForProfile(profile: CvProfile): Promise<ScoredAd[]>
     .split(/\s+/)
     .filter((word) => word.length > 3)
     .sort((a, b) => b.length - a.length)[0];
-  const skillQueries = profile.skills.slice(0, 2);
+  const skillQueries =
+    profile.searchQueries && profile.searchQueries.length > 0
+      ? profile.searchQueries.slice(0, 3)
+      : profile.skills.slice(0, 2);
   const searchSkills = (cityCode: string | null) =>
     Promise.all(skillQueries.map((query) => searchAds(query, cityCode, profile.regionCode, null)));
   let batches = await searchSkills(profile.cityCode);
@@ -115,8 +118,9 @@ function scoreAd(profile: CvProfile, item: AdText): ScoredAd {
   const body = item.text;
   let score = 0;
   const reasons: string[] = [];
-  const headlineSkills = profile.skills.filter((skill) => skillMatches(headline, skill));
-  const bodySkills = profile.skills.filter((skill) => !headlineSkills.includes(skill) && skillMatches(body, skill));
+  const signals = [...new Set([...profile.skills, ...(profile.searchQueries ?? [])])];
+  const headlineSkills = signals.filter((skill) => skillMatches(headline, skill));
+  const bodySkills = signals.filter((skill) => !headlineSkills.includes(skill) && skillMatches(body, skill));
 
   if (headlineSkills.length > 0) {
     score += Math.min(76, 64 + (headlineSkills.length - 1) * 12);
@@ -130,7 +134,7 @@ function scoreAd(profile: CvProfile, item: AdText): ScoredAd {
   const title = profile.titles[0];
   let titleHits = 0;
   if (title) {
-    const words = title.toLowerCase().split(/\s+/).filter((word) => word.length > 3);
+    const words = title.toLowerCase().split(/\s+/).filter((word) => word.length > 2);
     const roleWord = [...words].sort((a, b) => b.length - a.length)[0];
     if (roleWord && hasTerm(headline, roleWord)) {
       titleHits = 1;

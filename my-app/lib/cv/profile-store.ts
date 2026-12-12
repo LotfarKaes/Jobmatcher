@@ -19,6 +19,13 @@ export async function writeProfile(userId: string, profile: CvProfile): Promise<
   await writeFile(FILE, JSON.stringify(store, null, 2), "utf8");
 }
 
+export async function deleteProfile(userId: string): Promise<void> {
+  const store = await readStore();
+  delete store[userId];
+  await mkdir(path.dirname(FILE), { recursive: true });
+  await writeFile(FILE, JSON.stringify(store, null, 2), "utf8");
+}
+
 async function readStore(): Promise<Store> {
   try {
     const raw = await readFile(FILE, "utf8");
