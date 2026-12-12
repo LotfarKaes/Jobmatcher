@@ -1,6 +1,43 @@
 # Kanban Board — Frontend Updates
 
 ## What was added & improved
+## Kanban Board Architecture & User Flow
+
+### 1. Component & Data Flow Architecture
+```mermaid
+flowchart TD
+    API[JobTech Platsbanken API] -->|Save to Kanban| SAVE[Save Job Handler]
+    SAVE -->|Calculate AI Match & Tags| STORAGE[(Kanban Storage Module)]
+    STORAGE <--> LS[(Browser LocalStorage)]
+    STORAGE -->|Sync Board State| BOARD[KanbanBoard Container]
+
+    BOARD -->|Live Stats| VELOCITY[Match Velocity Analytics]
+    BOARD -->|Search & Sort| TOOLBAR[KanbanToolbar Filter]
+    BOARD -->|5 Pipeline Stages| COL[KanbanColumn Stage]
+    BOARD -->|View & Edit Notes| MODAL[Job Detail Modal]
+
+    COL -->|Drag and Drop| CARD[KanbanCard Item]
+    CARD -->|Open View| MODAL
+    CARD -->|External AF Link| AF[Arbetsförmedlingen Portal]
+```
+
+### 2. Job Card Lifecycle (5 Stages)
+```mermaid
+flowchart LR
+    START([Job Found / Manual Entry]) -->|Save to Kanban / + Add| SAVED[1. SAVED\nAI Match % + Tags]
+    SAVED -->|Drag & Drop| APPLIED[2. APPLIED\nApplication Sent]
+    APPLIED -->|Drag & Drop| INTERVIEW[3. INTERVIEW\nMeeting Scheduled]
+    INTERVIEW -->|Drag & Drop| OFFER[4. OFFER\nJob Offer Received]
+
+    SAVED -.->|Decline| REJECTED[5. REJECTED\nClosed / Declined]
+    APPLIED -.->|No Offer| REJECTED
+    INTERVIEW -.->|No Offer| REJECTED
+
+    subgraph ACTIONS [User Actions & Live Analytics]
+        CARD_ACT[Card Actions: Drag & Drop, View & Notes, AF ↗ Link, Delete]
+        BOARD_ACT[Board Tools: Search, Filter & Live Match Velocity]
+    end
+```
 
 - **Card UI & Visual Hierarchy (`KanbanCard.tsx`)**
   - Added company initial avatars and color-coded AI match score badges (`85%+` high-match highlight).
