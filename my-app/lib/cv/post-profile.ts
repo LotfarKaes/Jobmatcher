@@ -34,13 +34,13 @@ export async function handlePostProfile(
     }
     const serverText = await extractCvTextAsync(buffer, name, mimeType);
     text = pickCvText(serverText, clientText);
-    if (text.trim().length < 40) {
+    if (text.trim().length < 30) {
       const retry = pickCvText(extractCvText(buffer, name, mimeType), clientText);
-      if (retry.trim().length >= 40) text = retry;
+      if (retry.trim().length >= 30) text = retry;
     }
   }
 
-  if (text.trim().length < 40) {
+  if (text.trim().length < 30) {
     return NextResponse.json(
       {
         error:
@@ -54,11 +54,10 @@ export async function handlePostProfile(
   if (!isCvProfile(profile)) {
     return NextResponse.json({ error: "Could not build a profile" }, { status: 422 });
   }
-  const toSave = groqError ? { ...profile, parseWarning: groqError.slice(0, 280) } : profile;
+  const toSave = profile;
   await writeProfile(userId, toSave);
   return NextResponse.json({
     profile: toSave,
     groqConfigured: Boolean(process.env.GROQ_API_KEY?.trim()),
-    groqError,
   });
 }

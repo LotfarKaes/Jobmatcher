@@ -31,7 +31,7 @@ Pick PDF/DOCX
   │
   └─ POST /api/profile { file + text }
             │
-            ├─ extractCvTextAsync()  ◄── pdf-parse + legacy PDF/DOCX parser
+            ├─ extractCvTextAsync()  ◄── legacy PDF/DOCX parser (no pdf-parse on server)
             ├─ pickCvText()          ◄── best of server vs browser text
             ├─ assembleCvProfile()   ◄── dictionary baseline + Groq JSON
             └─ writeProfile()        ◄── data/cv-profiles.json (per user id)
@@ -57,7 +57,7 @@ Page loads / after upload
 | API | `app/api/profile/route.ts` | `GET` / `POST` / `DELETE` saved profile |
 | API | `app/api/match/route.ts` | Live Platsbanken matches for saved profile |
 | PDF/text | `lib/cv/extract-text.ts` | Sync PDF stream + DOCX XML extraction |
-| PDF/text | `lib/cv/extract-text-async.ts` | Adds **pdf-parse** for text PDFs |
+| PDF/text | `lib/cv/extract-text-async.ts` | Server extraction (Vercel-safe; browser text preferred) |
 | AI | `lib/cv/groq-config.ts` | `GROQ_API_KEY`, model name, fallbacks |
 | AI | `lib/cv/groq-profile.ts` | Groq chat → JSON profile |
 | Profile | `lib/cv/assemble-profile.ts` | Merges dictionary + Groq result |

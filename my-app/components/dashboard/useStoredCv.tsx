@@ -12,7 +12,8 @@ import {
   type CvUpload,
 } from "@/lib/dashboard/cv-file";
 
-const MIN_TEXT_FOR_TEXT_ONLY_UPLOAD = 40;
+/** Text-only JSON keeps uploads under serverless body limits and skips server PDF libs. */
+const MIN_TEXT_FOR_TEXT_ONLY_UPLOAD = 30;
 
 /** The resume chosen on My CV or AI match, shared for this browser tab. */
 export function useStoredCv() {
@@ -34,9 +35,12 @@ export function useStoredCv() {
     }
 
     void fetch("/api/profile")
-      .then((response) => readJsonResponse(response))
+      .then(async (response) => {
+        if (response.status === 401) return null;
+        return readJsonResponse(response);
+      })
       .then((body: unknown) => {
-        if (!isRecord(body)) return;
+        if (!body || !isRecord(body)) return;
         if (body.profile === null) {
           sessionStorage.removeItem(CV_STORAGE_KEY);
           setCv(null);
@@ -45,9 +49,7 @@ export function useStoredCv() {
         }
         if (isProfile(body.profile)) setProfile(body.profile);
       })
-      .catch((caught) => {
-        console.warn("[cv] profile load:", caught instanceof Error ? caught.message : caught);
-      });
+      .catch(() => undefined);
   }, []);
 
   function openPicker() {
@@ -100,17 +102,11 @@ async function saveProfile(file: File, text: string): Promise<CvProfile> {
   });
   const body: unknown = await readJsonResponse(response);
   if (!response.ok || !isRecord(body) || !isProfile(body.profile)) {
-    const groqHint =
-      isRecord(body) && typeof body.groqError === "string" && body.groqError ? ` Groq: ${body.groqError}` : "";
     const message =
-      (isRecord(body) && typeof body.error === "string" ? body.error : "Could not save the CV profile") + groqHint;
+      isRecord(body) && typeof body.error === "string" ? body.error : "Could not save the CV profile";
     throw new Error(message);
   }
-  const profile = body.profile;
-  if (isRecord(body) && typeof body.groqError === "string" && body.groqError && profile.parsedWith !== "groq") {
-    console.warn("[cv] Groq parse failed:", body.groqError);
-  }
-  return profile;
+  return body.profile;
 }
 
 function fileToBase64(file: File): Promise<string> {
