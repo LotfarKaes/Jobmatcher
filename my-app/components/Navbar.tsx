@@ -12,7 +12,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-midnight-surface/80 backdrop-blur-xl">
       <nav
-        className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4"
+        className="flex w-full items-center justify-between gap-4 py-4 pl-3 pr-4 sm:pl-4 lg:pl-6 lg:pr-8"
         aria-label="Primary"
       >
         <Link

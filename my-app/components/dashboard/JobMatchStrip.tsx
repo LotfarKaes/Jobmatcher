@@ -43,7 +43,18 @@ export function JobMatchStrip({ match, index = 0 }: JobMatchStripProps) {
                   {job.company} • {job.unit}
                 </p>
                 <h3 className="mt-0.5 text-base font-bold leading-tight text-white sm:text-lg">
-                  {job.title}
+                  {jobViewUrl(job) ? (
+                    <a
+                      href={jobViewUrl(job)!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="transition hover:text-accent"
+                    >
+                      {job.title}
+                    </a>
+                  ) : (
+                    job.title
+                  )}
                 </h3>
               </div>
             </div>
@@ -98,23 +109,49 @@ export function JobMatchStrip({ match, index = 0 }: JobMatchStripProps) {
             })}
           </ul>
 
-          <div className="mt-4 flex items-center justify-between gap-2">
-            <span className="rounded-md bg-brand/30 px-2 py-1 text-[10px] font-semibold text-brand-light ring-1 ring-brand/40">
-              ID: {job.jobId}
-            </span>
-            <div className="hidden gap-1.5 lg:flex" aria-label="Actions (demo)">
-              <IconButton label="Save">★</IconButton>
-              <IconButton label="Share">↗</IconButton>
+          <div
+            className={`mt-4 flex flex-wrap items-center gap-2 ${job.applyBy ? "justify-between" : "justify-end"}`}
+          >
+            {job.applyBy ? (
+              <span className="rounded-md bg-brand/30 px-2 py-1 text-[10px] font-semibold text-brand-light ring-1 ring-brand/40">
+                {job.applyBy}
+              </span>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              {jobViewUrl(job) ? (
+                <a
+                  href={jobViewUrl(job)!}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-lg border border-white/15 bg-white/5 px-3 py-1.5 text-xs font-semibold text-white/80 transition hover:border-accent/40 hover:text-accent"
+                >
+                  View job ↗
+                </a>
+              ) : null}
+              <div className="hidden gap-1.5 lg:flex" aria-label="Actions (demo)">
+                <IconButton label="Save">★</IconButton>
+                <IconButton label="Share">↗</IconButton>
+              </div>
             </div>
           </div>
         </div>
 
         {/* Fit block — flush with job block, no outer gap */}
         <div className="flex flex-row items-start gap-3 border-t border-white/10 bg-midnight/40 p-4 sm:gap-3 sm:p-5 lg:w-[min(100%,26rem)] lg:shrink-0 lg:items-center lg:border-l lg:border-t-0 lg:py-5 lg:pl-4 lg:pr-5">
-          <motion.div
-            className="relative mx-auto flex h-[7.5rem] w-[7.5rem] shrink-0 items-center justify-center sm:mx-0"
-            initial={false}
-          >
+            {jobViewUrl(job) ? (
+              <a
+                href={jobViewUrl(job)!}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mb-2 w-full rounded-lg border border-accent/35 bg-accent/10 px-3 py-2 text-center text-xs font-semibold text-accent transition hover:bg-accent/20 lg:hidden"
+              >
+                View job ↗
+              </a>
+            ) : null}
+            <motion.div
+              className="relative mx-auto flex h-[7.5rem] w-[7.5rem] shrink-0 items-center justify-center sm:mx-0"
+              initial={false}
+            >
             <svg
               className="-rotate-90"
               width="120"
@@ -174,6 +211,16 @@ export function JobMatchStrip({ match, index = 0 }: JobMatchStripProps) {
       </div>
     </motion.article>
   );
+}
+
+function jobViewUrl(job: DashboardJobMatch["job"]): string | null {
+  const direct = job.url?.trim();
+  if (direct) return direct;
+  const id = job.jobId.trim();
+  if (id && /^[\w-]+$/.test(id) && !id.startsWith("match-")) {
+    return `https://arbetsformedlingen.se/platsbanken/annonser/${encodeURIComponent(id)}`;
+  }
+  return null;
 }
 
 function LogoBox({ text }: { text: string }) {

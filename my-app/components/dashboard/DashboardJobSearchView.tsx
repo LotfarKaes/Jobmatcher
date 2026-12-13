@@ -326,6 +326,7 @@ function JobAdCard({ ad }: { ad: JobAd }) {
       <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-white/50">
         {ad.occupation ? <span>{ad.occupation}</span> : null}
         {ad.posted ? <span>· Posted {ad.posted}</span> : null}
+        {ad.applyBy ? <span>· {ad.applyBy}</span> : null}
         {ad.salary ? <span>· {ad.salary}</span> : null}
       </div>
     </article>

@@ -109,6 +109,10 @@ export type DashboardJobMatch = {
     tags: string[];
     primaryTag?: string;
     jobId: string;
+    /** Platsbanken ad page (live matches only). */
+    url?: string | null;
+    /** Last day to apply (from Platsbanken). */
+    applyBy?: string | null;
   };
   fit: {
     percent: number;
@@ -220,7 +224,6 @@ export const DASHBOARD_JOB_MATCHES: DashboardJobMatch[] = [
 ];
 
 export const DASHBOARD_META = {
-  suiteTitle: "Jobmatcher suite",
   telemetry: "Application telemetry",
   nodeId: "Node ID: #8849-JM",
   pageTitle: "Analytical command hub",

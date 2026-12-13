@@ -7,26 +7,16 @@ import { DashboardNavIcon } from "./DashboardIcons";
 type DashboardSidebarProps = {
   items: DashboardNavItem[];
   activeId: DashboardNavId;
-  userLabel: string;
 };
 
 /** Left menu — each item is a link to its own /dashboard route. */
-export function DashboardSidebar({ items, activeId, userLabel }: DashboardSidebarProps) {
+export function DashboardSidebar({ items, activeId }: DashboardSidebarProps) {
   return (
     <aside
       className="flex w-full shrink-0 flex-col border-b border-white/10 bg-midnight-surface/90 lg:w-64 lg:border-b-0 lg:border-r"
       aria-label="Dashboard menu"
     >
-      <div className="border-b border-white/10 px-4 py-5">
-        <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-accent">
-          Jobmatcher suite
-        </p>
-        <p className="mt-2 truncate text-sm font-medium text-white/70" title={userLabel}>
-          {userLabel}
-        </p>
-      </div>
-
-      <nav className="flex flex-1 flex-row gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-visible">
+      <nav className="flex flex-1 flex-row gap-1 overflow-x-auto p-2 lg:flex-col lg:overflow-visible lg:pt-3">
         <ul className="flex min-w-0 flex-1 flex-row gap-1 lg:flex-col">
           {items.map((item) => {
             const active = item.id === activeId;
