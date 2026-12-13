@@ -45,7 +45,9 @@ export function useStoredCv() {
         }
         if (isProfile(body.profile)) setProfile(body.profile);
       })
-      .catch(() => undefined);
+      .catch((caught) => {
+        console.warn("[cv] profile load:", caught instanceof Error ? caught.message : caught);
+      });
   }, []);
 
   function openPicker() {

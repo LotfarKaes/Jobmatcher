@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
 import { createClient } from "@/lib/supabase/server";
+import { getSupabaseConfig } from "@/lib/supabase/env";
 import { isCvProfile, type CvProfile } from "./profile";
 
 type Store = Record<string, CvProfile>;
@@ -34,18 +35,30 @@ export async function deleteProfile(userId: string): Promise<void> {
 }
 
 async function readProfileFromSupabase(userId: string): Promise<CvProfile | null> {
+  if (!getSupabaseConfig().configured) return null;
   try {
     const supabase = await createClient();
     const { data, error } = await supabase.from("cv_profiles").select("profile").eq("user_id", userId).maybeSingle();
-    if (error || !data) return null;
+    if (error) {
+      if (!isMissingTableError(error.message)) {
+        console.error("[cv_profiles] read:", error.message);
+      }
+      return null;
+    }
+    if (!data) return null;
     const profile = (data as { profile?: unknown }).profile;
     return profile && isCvProfile(profile) ? profile : null;
-  } catch {
+  } catch (caught) {
+    const message = caught instanceof Error ? caught.message : "unknown";
+    if (!isMissingTableError(message)) {
+      console.error("[cv_profiles] read failed:", message);
+    }
     return null;
   }
 }
 
 async function writeProfileToSupabase(userId: string, profile: CvProfile): Promise<boolean> {
+  if (!getSupabaseConfig().configured) return false;
   try {
     const supabase = await createClient();
     const { error } = await supabase.from("cv_profiles").upsert({
@@ -55,14 +68,14 @@ async function writeProfileToSupabase(userId: string, profile: CvProfile): Promi
     });
     if (error) {
       if (isMissingTableError(error.message)) return false;
-      throw new Error(error.message);
+      console.error("[cv_profiles] upsert:", error.message);
+      return false;
     }
     return true;
   } catch (caught) {
-    if (caught instanceof Error && isMissingTableError(caught.message)) return false;
-    if (process.env.VERCEL) {
-      throw caught instanceof Error ? caught : new Error("Could not save CV profile to database");
-    }
+    const message = caught instanceof Error ? caught.message : "unknown";
+    if (isMissingTableError(message)) return false;
+    console.error("[cv_profiles] write failed:", message);
     return false;
   }
 }

@@ -10,6 +10,14 @@ export async function updateSession(request: NextRequest) {
     return response;
   }
 
+  try {
+    return await refreshSession(request, response, url, key);
+  } catch {
+    return response;
+  }
+}
+
+async function refreshSession(request: NextRequest, response: NextResponse, url: string, key: string) {
   const supabase = createServerClient(url, key, {
     cookies: {
       getAll() {
