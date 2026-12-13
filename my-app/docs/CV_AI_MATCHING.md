@@ -178,7 +178,26 @@ When `profile` exists in React state:
 
 ---
 
-## 6. Configuration (local)
+## 6. Production (Vercel / live site)
+
+**“Unexpected end of JSON input” on upload** usually means the server never returned JSON (crash, timeout, or **request too large**).
+
+| Cause | Fix in this repo |
+|--------|------------------|
+| **Body &gt; ~4.5 MB** (base64 CV) | Browser sends **text only** when extraction ≥ 40 chars; max file **3 MB** when file is required |
+| **Read-only disk** | Profiles use **Supabase** `cv_profiles` on Vercel; run `docs/supabase-cv-profiles.sql` |
+| **Empty 502** | `/api/profile` wrapped in try/catch; client uses `readJsonResponse` |
+| **Slow Groq/PDF** | `maxDuration = 60` on profile/match routes |
+
+**Deploy checklist:**
+
+1. Set `GROQ_API_KEY`, `GROQ_CV_MODEL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY` in the host’s env.
+2. Run **`docs/supabase-cv-profiles.sql`** in Supabase SQL Editor.
+3. Redeploy.
+
+---
+
+## 7. Configuration (local)
 
 Create or edit **`my-app/.env`** or **`my-app/.env.local`**:
 
@@ -202,7 +221,7 @@ SUPABASE_ANON_KEY=your_anon_key
 
 ---
 
-## 7. How to verify it works
+## 8. How to verify it works
 
 1. Sign in to the app.
 2. Open **`/dashboard/ai-match`**.
@@ -218,7 +237,7 @@ To **clear** a saved profile: call `DELETE /api/profile` while signed in, or emp
 
 ---
 
-## 8. Limitations (honest)
+## 9. Limitations (honest)
 
 | Limitation | What it means |
 |------------|----------------|
@@ -230,7 +249,7 @@ To **clear** a saved profile: call `DELETE /api/profile` while signed in, or emp
 
 ---
 
-## 9. Evolution timeline (short)
+## 10. Evolution timeline (short)
 
 1. **Original flow** — Client sent CV text to `/api/match`; keywords + optional Gemini for fit text.
 2. **Dictionary-only refactor** — Saved profile via `/api/profile`; fixed skill lists; many CVs failed; demo IT cards confused users.
@@ -240,7 +259,7 @@ To **clear** a saved profile: call `DELETE /api/profile` while signed in, or emp
 
 ---
 
-## 10. Glossary
+## 11. Glossary
 
 | Term | Meaning |
 |------|---------|
@@ -252,7 +271,7 @@ To **clear** a saved profile: call `DELETE /api/profile` while signed in, or emp
 
 ---
 
-## 11. Who to ask / what to change next
+## 12. Who to ask / what to change next
 
 **Improve non-text PDFs:** Add OCR or send PDF bytes to a vision-capable model (with size limits).
 

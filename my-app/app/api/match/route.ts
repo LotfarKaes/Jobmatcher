@@ -4,6 +4,9 @@ import { matchFromScore, rankAdsForProfile } from "@/lib/cv/rank-ads";
 import { readProfile } from "@/lib/cv/profile-store";
 import { createClient } from "@/lib/supabase/server";
 
+export const runtime = "nodejs";
+export const maxDuration = 60;
+
 /** Live Platsbanken matches for the signed-in user's saved CV profile. */
 export async function POST() {
   let userId: string | null = null;

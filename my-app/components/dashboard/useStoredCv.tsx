@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent, type RefObject } from "react";
 import type { CvProfile } from "@/lib/cv/profile";
+import { readJsonResponse } from "@/lib/api/read-json-response";
 import {
   CV_ACCEPT,
   CV_STORAGE_KEY,
@@ -10,6 +11,8 @@ import {
   readCvUpload,
   type CvUpload,
 } from "@/lib/dashboard/cv-file";
+
+const MIN_TEXT_FOR_TEXT_ONLY_UPLOAD = 40;
 
 /** The resume chosen on My CV or AI match, shared for this browser tab. */
 export function useStoredCv() {
@@ -31,7 +34,7 @@ export function useStoredCv() {
     }
 
     void fetch("/api/profile")
-      .then((response) => response.json())
+      .then((response) => readJsonResponse(response))
       .then((body: unknown) => {
         if (!isRecord(body)) return;
         if (body.profile === null) {
@@ -78,13 +81,22 @@ export function useStoredCv() {
 }
 
 async function saveProfile(file: File, text: string): Promise<CvProfile> {
-  const dataBase64 = await fileToBase64(file);
+  const trimmedText = text.replace(/\s+/g, " ").trim();
+  const textOnly = trimmedText.length >= MIN_TEXT_FOR_TEXT_ONLY_UPLOAD;
+  const payload: Record<string, string> = {
+    name: file.name,
+    mimeType: file.type || "application/octet-stream",
+    text: trimmedText.slice(0, 12_000),
+  };
+  if (!textOnly) {
+    payload.dataBase64 = await fileToBase64(file);
+  }
   const response = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: file.name, mimeType: file.type, dataBase64, text }),
+    body: JSON.stringify(payload),
   });
-  const body: unknown = await response.json();
+  const body: unknown = await readJsonResponse(response);
   if (!response.ok || !isRecord(body) || !isProfile(body.profile)) {
     const groqHint =
       isRecord(body) && typeof body.groqError === "string" && body.groqError ? ` Groq: ${body.groqError}` : "";
