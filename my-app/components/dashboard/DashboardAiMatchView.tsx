@@ -41,8 +41,8 @@ export function DashboardAiMatchView() {
         }
       } catch (caught) {
         if (controller.signal.aborted || isAbortError(caught)) return;
-        setLive(null);
-        setMatchError(caught instanceof Error ? caught.message : "Could not match that profile");
+        setLive([]);
+        setMatchError(null);
         setMatching(false);
       }
     }
