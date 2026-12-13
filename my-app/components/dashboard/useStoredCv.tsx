@@ -33,7 +33,14 @@ export function useStoredCv() {
     void fetch("/api/profile")
       .then((response) => response.json())
       .then((body: unknown) => {
-        if (isRecord(body) && isProfile(body.profile)) setProfile(body.profile);
+        if (!isRecord(body)) return;
+        if (body.profile === null) {
+          sessionStorage.removeItem(CV_STORAGE_KEY);
+          setCv(null);
+          setProfile(null);
+          return;
+        }
+        if (isProfile(body.profile)) setProfile(body.profile);
       })
       .catch(() => undefined);
   }, []);
@@ -58,7 +65,7 @@ export function useStoredCv() {
         CV_STORAGE_KEY,
         JSON.stringify({ name: next.name, size: next.size, type: next.type, text: next.text }),
       );
-      const saved = await saveProfile(file);
+      const saved = await saveProfile(file, next.text);
       setProfile(saved);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Could not read that file.");
@@ -70,19 +77,26 @@ export function useStoredCv() {
   return { cv, profile, error, reading, openPicker, inputRef, onFile };
 }
 
-async function saveProfile(file: File): Promise<CvProfile> {
+async function saveProfile(file: File, text: string): Promise<CvProfile> {
   const dataBase64 = await fileToBase64(file);
   const response = await fetch("/api/profile", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name: file.name, mimeType: file.type, dataBase64 }),
+    body: JSON.stringify({ name: file.name, mimeType: file.type, dataBase64, text }),
   });
   const body: unknown = await response.json();
   if (!response.ok || !isRecord(body) || !isProfile(body.profile)) {
-    const message = isRecord(body) && typeof body.error === "string" ? body.error : "Could not save the CV profile";
+    const groqHint =
+      isRecord(body) && typeof body.groqError === "string" && body.groqError ? ` Groq: ${body.groqError}` : "";
+    const message =
+      (isRecord(body) && typeof body.error === "string" ? body.error : "Could not save the CV profile") + groqHint;
     throw new Error(message);
   }
-  return body.profile;
+  const profile = body.profile;
+  if (isRecord(body) && typeof body.groqError === "string" && body.groqError && profile.parsedWith !== "groq") {
+    console.warn("[cv] Groq parse failed:", body.groqError);
+  }
+  return profile;
 }
 
 function fileToBase64(file: File): Promise<string> {
