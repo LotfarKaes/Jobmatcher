@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { DashboardJobMatch } from "@/lib/dashboard/content";
+import { readJsonResponse } from "@/lib/api/read-json-response";
 import { JobMatchList } from "./JobMatchList";
 import { CvFileInput, useStoredCv } from "./useStoredCv";
 
@@ -28,7 +29,7 @@ export function DashboardAiMatchView() {
     async function load() {
       try {
         const response = await fetch("/api/match", { method: "POST", signal: controller.signal });
-        const body: unknown = await response.json();
+        const body: unknown = await readJsonResponse(response);
         if (!response.ok) {
           const message = isRecord(body) && typeof body.error === "string" ? body.error : "Could not match that profile";
           throw new Error(message);

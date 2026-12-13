@@ -5,7 +5,10 @@ export const CV_STORAGE_KEY = "jobmatcher-cv";
 export const CV_ACCEPT =
   ".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-const MAX_BYTES = 8 * 1024 * 1024;
+/** Keep uploads under typical serverless JSON body limits (~4.5 MB on Vercel). */
+export const CV_MAX_BYTES = 3 * 1024 * 1024;
+
+const MAX_BYTES = CV_MAX_BYTES;
 
 export type StoredCv = {
   name: string;
@@ -44,7 +47,7 @@ export function cvFileError(file: File): string | null {
     file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
     /\.(pdf|docx?)$/i.test(file.name);
   if (!allowed) return "Use a PDF or Word file.";
-  if (file.size > MAX_BYTES) return "That file is larger than 8 MB.";
+  if (file.size > MAX_BYTES) return "That file is larger than 3 MB (use a smaller PDF or Word export).";
   return null;
 }
 
