@@ -8,7 +8,7 @@ export async function createClient() {
   const { url, key, configured } = getSupabaseConfig();
 
   if (!configured) {
-    throw new Error("Supabase is not configured in environment variables.");
+    throw new Error("Supabase is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY on the host.");
   }
 
   return createServerClient(url, key, {
