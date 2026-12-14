@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { NavbarBrand } from "./NavbarBrand";
+import { DashboardSidebarToggle } from "./dashboard/DashboardSidebarToggle";
 import { NavAuth } from "./NavAuth";
 
 const navLinks = [
@@ -15,18 +17,10 @@ export function Navbar() {
         className="flex w-full items-center justify-between gap-4 py-4 pl-3 pr-4 sm:pl-4 lg:pl-6 lg:pr-8"
         aria-label="Primary"
       >
-        <Link
-          href="/"
-          className="flex items-center gap-2 text-lg font-bold text-white transition hover:text-accent"
-        >
-          <span
-            className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand to-brand-light text-xs font-bold text-white shadow-glow"
-            aria-hidden
-          >
-            JM
-          </span>
-          Job<span className="text-accent">matcher</span>
-        </Link>
+        <div className="flex items-center gap-2">
+          <NavbarBrand />
+          <DashboardSidebarToggle />
+        </div>
         <ul className="hidden items-center gap-6 md:flex">
           {navLinks.map((item) => (
             <li key={item.href}>

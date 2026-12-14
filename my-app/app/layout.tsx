@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
+import { AppProviders } from "@/components/AppProviders";
 import { Navbar } from "@/components/Navbar";
 import "./globals.css";
 
@@ -33,8 +34,10 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${fontSans.variable} min-h-screen flex flex-col font-sans`}>
-        <Navbar />
-        {children}
+        <AppProviders>
+          <Navbar />
+          {children}
+        </AppProviders>
         <footer className="mt-auto border-t border-white/10 bg-midnight-surface/90 py-10 backdrop-blur">
           <SiteFooter />
         </footer>
