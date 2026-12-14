@@ -19,7 +19,7 @@ export function JobMatchList({
   action,
 }: JobMatchListProps) {
   return (
-    <section className={className} aria-labelledby="job-matches-heading">
+    <section className={`w-full max-w-[96rem] ${className}`} aria-labelledby="job-matches-heading">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h2 id="job-matches-heading" className="text-lg font-bold text-white sm:text-xl">

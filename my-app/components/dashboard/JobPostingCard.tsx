@@ -71,7 +71,7 @@ export function JobPostingCard({ job }: JobPostingCardProps) {
 
       {job.applyBy ? (
         <div className="mt-auto pt-5">
-          <span className="inline-block rounded-md bg-brand/30 px-2 py-1 text-[10px] font-semibold text-brand-light ring-1 ring-brand/40">
+          <span className="inline-block rounded-md bg-rose-500/10 px-2 py-1 text-[10px] font-semibold text-rose-400 ring-1 ring-rose-500/30">
             {job.applyBy}
           </span>
         </div>
