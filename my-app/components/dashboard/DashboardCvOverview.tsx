@@ -1,10 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { DASHBOARD_JOB_MATCHES } from "@/lib/dashboard/content";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import type { DashboardJobMatch } from "@/lib/dashboard/content";
+import { readJsonResponse } from "@/lib/api/read-json-response";
 import { formatCvSize } from "@/lib/dashboard/cv-file";
-import { KANBAN_CARDS } from "@/lib/dashboard/kanban-content";
+import type { KanbanCardData } from "@/lib/dashboard/kanban-content";
+import { loadKanbanBoard } from "@/lib/dashboard/kanban-storage";
 import { CvFileInput, useStoredCv } from "./useStoredCv";
 
 type DashboardCvOverviewProps = {
@@ -14,6 +16,54 @@ type DashboardCvOverviewProps = {
 /** My CV overview. Empty until a resume is chosen, then the current matches and saved jobs appear. */
 export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
   const { cv, profile, error, openPicker, inputRef, onFile } = useStoredCv();
+  const [matches, setMatches] = useState<DashboardJobMatch[] | null>(null);
+  const [matching, setMatching] = useState(false);
+  const [savedJobs, setSavedJobs] = useState<KanbanCardData[]>([]);
+  const [savedHydrated, setSavedHydrated] = useState(false);
+
+  const syncSavedJobs = useCallback(() => {
+    setSavedJobs(loadKanbanBoard().saved);
+    setSavedHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    syncSavedJobs();
+    window.addEventListener("kanban-storage-updated", syncSavedJobs);
+    return () => window.removeEventListener("kanban-storage-updated", syncSavedJobs);
+  }, [syncSavedJobs]);
+
+  useEffect(() => {
+    if (!profile) {
+      setMatches(null);
+      setMatching(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    setMatching(true);
+
+    async function load() {
+      try {
+        const response = await fetch("/api/match", { method: "POST", signal: controller.signal });
+        const body: unknown = await readJsonResponse(response);
+        if (!response.ok) {
+          if (!controller.signal.aborted) setMatches([]);
+          return;
+        }
+        const list =
+          isRecord(body) && Array.isArray(body.matches) ? body.matches.filter(isDashboardJobMatch) : [];
+        if (!controller.signal.aborted) setMatches(list);
+      } catch (caught) {
+        if (controller.signal.aborted || isAbortError(caught)) return;
+        setMatches([]);
+      } finally {
+        if (!controller.signal.aborted) setMatching(false);
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [profile]);
 
   return (
     <section className="mx-auto w-full max-w-3xl" aria-labelledby="cv-overview-heading">
@@ -86,70 +136,113 @@ export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
       </OverviewSection>
 
       <OverviewSection title="Your matches" href="/dashboard/ai-match" actionLabel="All jobs" actionIcon={<JobsIcon />}>
-        {cv || profile ? (
-          <ul className="space-y-3">
-            {DASHBOARD_JOB_MATCHES.map((match) => (
-              <li key={match.id}>
-                <Link
-                  href="/dashboard/ai-match"
-                  className="glass-panel flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition hover:border-accent/40"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/45">
-                      {match.job.company}
-                    </span>
-                    <span className="mt-0.5 block truncate text-sm font-semibold text-white">
-                      {match.job.title}
-                    </span>
-                  </span>
-                  <span className="shrink-0 rounded-md bg-accent/15 px-2 py-1 text-xs font-bold text-accent ring-1 ring-accent/30">
-                    {match.fit.percent}%
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ) : (
+        {!profile ? (
           <EmptyPanel>
             <IconBubble>
               <SparkIcon />
             </IconBubble>
             <p className="mt-4 text-sm text-white/55">Upload and analyze your resume to see matches.</p>
           </EmptyPanel>
+        ) : matching && matches === null ? (
+          <ul className="space-y-3" aria-hidden>
+            {Array.from({ length: 3 }, (_, i) => (
+              <li key={i} className="h-16 animate-pulse rounded-2xl border border-white/10 bg-midnight-card/60" />
+            ))}
+          </ul>
+        ) : matches && matches.length > 0 ? (
+          <ul className="space-y-3">
+            {matches.map((match) => {
+              const jobHref = matchJobHref(match);
+              return (
+                <li key={match.id}>
+                  <Link
+                    href={jobHref}
+                    className="glass-panel flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition hover:border-accent/40"
+                    {...(jobHref.startsWith("http")
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/45">
+                        {match.job.company}
+                      </span>
+                      <span className="mt-0.5 block truncate text-sm font-semibold text-white">
+                        {match.job.title}
+                      </span>
+                    </span>
+                    <span className="shrink-0 rounded-md bg-accent/15 px-2 py-1 text-xs font-bold text-accent ring-1 ring-accent/30">
+                      {match.fit.percent}%
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <EmptyPanel>
+            <IconBubble>
+              <SparkIcon />
+            </IconBubble>
+            <p className="mt-4 text-sm text-white/55">
+              No live matches yet. Try AI match or update your CV with clearer skills and location.
+            </p>
+            <Link
+              href="/dashboard/ai-match"
+              className="mt-4 inline-block text-sm font-semibold text-accent hover:underline"
+            >
+              Open AI match
+            </Link>
+          </EmptyPanel>
         )}
       </OverviewSection>
 
-      <OverviewSection title="Saved jobs" href="/dashboard" actionLabel="Browse jobs" actionIcon={<JobsIcon />}>
-        {cv || profile ? (
-          <ul className="space-y-3">
-            {KANBAN_CARDS.saved.map((job) => (
-              <li key={job.id}>
-                <Link
-                  href="/dashboard/kanban"
-                  className="glass-panel flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition hover:border-accent/40"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/45">
-                      {job.company}
-                    </span>
-                    <span className="mt-0.5 block truncate text-sm font-semibold text-white">{job.title}</span>
-                    {job.footer ? <span className="mt-0.5 block text-xs text-white/45">{job.footer}</span> : null}
-                  </span>
-                  {job.matchPercent != null ? (
-                    <span className="shrink-0 rounded-md bg-accent/15 px-2 py-1 text-xs font-bold text-accent ring-1 ring-accent/30">
-                      {job.matchPercent}%
-                    </span>
-                  ) : null}
-                </Link>
-              </li>
+      <OverviewSection title="Saved jobs" href="/dashboard/kanban" actionLabel="All saved" actionIcon={<JobsIcon />}>
+        {!savedHydrated ? (
+          <ul className="space-y-3" aria-hidden>
+            {Array.from({ length: 2 }, (_, i) => (
+              <li key={i} className="h-16 animate-pulse rounded-2xl border border-white/10 bg-midnight-card/60" />
             ))}
+          </ul>
+        ) : savedJobs.length > 0 ? (
+          <ul className="space-y-3">
+            {savedJobs.map((job) => {
+              const href =
+                job.actionLink && /^https?:\/\//i.test(job.actionLink)
+                  ? job.actionLink
+                  : "/dashboard/kanban";
+              return (
+                <li key={job.id}>
+                  <Link
+                    href={href}
+                    className="glass-panel flex items-center justify-between gap-3 rounded-2xl px-4 py-3 transition hover:border-accent/40"
+                    {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/45">
+                        {job.company}
+                      </span>
+                      <span className="mt-0.5 block truncate text-sm font-semibold text-white">{job.title}</span>
+                      {job.footer ? <span className="mt-0.5 block text-xs text-white/45">{job.footer}</span> : null}
+                    </span>
+                    {job.matchPercent != null ? (
+                      <span className="shrink-0 rounded-md bg-accent/15 px-2 py-1 text-xs font-bold text-accent ring-1 ring-accent/30">
+                        {job.matchPercent}%
+                      </span>
+                    ) : null}
+                  </Link>
+                </li>
+              );
+            })}
           </ul>
         ) : (
           <EmptyPanel>
             <IconBubble>
               <JobsIcon />
             </IconBubble>
-            <p className="mt-4 text-sm text-white/55">Save jobs while you browse to see them here.</p>
+            <p className="mt-4 text-sm text-white/55">Save jobs from Job search to see them here.</p>
+            <Link href="/dashboard" className="mt-4 inline-block text-sm font-semibold text-accent hover:underline">
+              Browse jobs
+            </Link>
           </EmptyPanel>
         )}
       </OverviewSection>
@@ -243,4 +336,31 @@ function DocumentIcon() {
       <path strokeLinecap="round" strokeLinejoin="round" d="M11 3.6V7.4h3.8" />
     </svg>
   );
+}
+
+function matchJobHref(match: DashboardJobMatch): string {
+  const direct = match.job.url?.trim();
+  if (direct) return direct;
+  const id = match.job.jobId.trim();
+  if (id && /^[\w-]+$/.test(id) && !id.startsWith("match-")) {
+    return `https://arbetsformedlingen.se/platsbanken/annonser/${encodeURIComponent(id)}`;
+  }
+  return "/dashboard/ai-match";
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isAbortError(caught: unknown): boolean {
+  return caught instanceof DOMException
+    ? caught.name === "AbortError"
+    : caught instanceof Error && caught.name === "AbortError";
+}
+
+function isDashboardJobMatch(value: unknown): value is DashboardJobMatch {
+  if (!isRecord(value) || typeof value.id !== "string" || !isRecord(value.job) || !isRecord(value.fit)) {
+    return false;
+  }
+  return typeof value.job.title === "string" && typeof value.fit.percent === "number";
 }

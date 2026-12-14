@@ -189,6 +189,8 @@ export function matchFromScore(item: ScoredAd) {
       tags: [...new Set([item.ad.occupation, item.ad.city, "Profile match"].filter(Boolean))],
       primaryTag: item.ad.occupation,
       jobId: item.ad.id,
+      url: item.ad.url,
+      applyBy: item.ad.applyBy,
     },
     fit: {
       percent: item.percent,

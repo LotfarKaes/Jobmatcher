@@ -18,14 +18,9 @@ export default async function DashboardLayout({ children }: { children: ReactNod
   //   redirect("/login");
   // }
 
-  // const userLabel =
-  //   (user.user_metadata?.full_name as string | undefined)?.trim() ||
-  //   user.email ||
-  //   "Signed in";
-const userLabel = "Marina";
   return (
     <main className="flex-1">
-      <DashboardApp userLabel={userLabel}>{children}</DashboardApp>
+      <DashboardApp>{children}</DashboardApp>
     </main>
   );
 }

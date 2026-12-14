@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { DashboardPlaceholder } from "@/components/dashboard/DashboardPlaceholder";
-import { DASHBOARD_NAV } from "@/lib/dashboard/content";
+import { DashboardInterviewPrepView } from "@/components/dashboard/DashboardInterviewPrepView";
 
 export const metadata: Metadata = {
   title: "Interview prep",
@@ -8,6 +7,5 @@ export const metadata: Metadata = {
 };
 
 export default function InterviewPage() {
-  const item = DASHBOARD_NAV.find((entry) => entry.id === "interview") ?? DASHBOARD_NAV[0];
-  return <DashboardPlaceholder item={item} />;
+  return <DashboardInterviewPrepView />;
 }
