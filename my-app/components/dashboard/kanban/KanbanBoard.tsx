@@ -84,6 +84,10 @@ export function KanbanBoard() {
     useSensor(KeyboardSensor),
   );
 
+  useEffect(() => {
+    saveKanbanBoard(board);
+  }, [board]);
+
   const visibleColumns = useMemo(() => {
     if (statusFilter === "Active") {
       return KANBAN_COLUMNS.filter((c) => c.id !== "rejected");

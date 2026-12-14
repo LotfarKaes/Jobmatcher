@@ -64,37 +64,6 @@ export function dashboardNavFromPath(pathname: string): DashboardNavItem {
   return match ?? DASHBOARD_NAV[0];
 }
 
-export const DASHBOARD_STATS = [
-  {
-    id: "pipeline",
-    eyebrow: "Pipeline volume",
-    label: "Total jobs saved",
-    value: "12",
-    badge: "Active watch",
-    trend: "+4 added this week",
-    trendUp: true,
-    hint: "Jobs you bookmarked or started applying to",
-  },
-  {
-    id: "match",
-    eyebrow: "Match relevance",
-    label: "Average match score",
-    value: "82",
-    valueSuffix: "/100",
-    badge: "High tier",
-    hint: "Top 10% of applicants in your tier (demo)",
-    highlight: true,
-  },
-  {
-    id: "funnel",
-    eyebrow: "Funnel conversion",
-    label: "Interviews booked",
-    value: "3",
-    badge: "2 upcoming this week",
-    hint: "Next round: Thursday, 14:00",
-  },
-] as const;
-
 export type DashboardJobMatch = {
   id: string;
   tabLabel: string;
