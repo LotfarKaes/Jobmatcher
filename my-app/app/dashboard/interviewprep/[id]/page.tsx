@@ -26,7 +26,7 @@ export default function AutoLoadComponent() {
     let questions: Array<string> = [];
     let answers: Array<string> = [];
 
-    for (let i = 1; i <= 15; i++) {
+    for (let i = 1; i <= 2; i++) {
         questions.push(interviewData[`question${i}`]);
         answers.push(interviewData[`answer${i}`]);
     }
