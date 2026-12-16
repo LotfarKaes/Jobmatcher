@@ -4,6 +4,8 @@ One **Next.js** app holds both the website and the API. No separate Express serv
 
 **For group members learning how everything was built**, read **[GROUP_GUIDE.md](./GROUP_GUIDE.md)** (step-by-step, presentation-friendly).
 
+**Job ads page** (regions, cities, types, and how the Platsbanken data reaches the cards): **[JOB_ADS.md](./JOB_ADS.md)**.
+
 ---
 
 ## What is this project?
@@ -249,7 +251,7 @@ Postman works against `https://your-app.vercel.app/api/...`
 
 ## Team
 
-Lotfar Kaes, Gustav Jeppsson, Andreas Rimheden, Anastasiya Lakhmakova, Marina Silakova.
+Lotfar Kaes, Gustav Jeppsson, Andreas Rimheden, Marina Silakova.
 
 ---
 
