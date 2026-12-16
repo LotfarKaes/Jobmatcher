@@ -18,7 +18,9 @@
     "@supabase/supabase-js": "^2.47.0",
     "framer-motion": "^14.14.0",
     "groq-sdk": "^1.6.0",
+    "link": "^2.1.2",
     "next": "^16.5.1",
+    "openai": "^7.76.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "zod": "^4.6.7"
