@@ -5,6 +5,10 @@ node_modules/
 .next/
 out/
 
+# Claude AI cache
+.claude/
+settings.local.json
+
 # Backend build
 dist/
 
