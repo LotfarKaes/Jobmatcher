@@ -8,6 +8,7 @@ import {
   isJobMatchSavedInKanban,
   loadKanbanBoard,
 } from "@/lib/dashboard/kanban-storage";
+import { Spinner } from "./JobSearchLoader";
 
 type SaveJobMatchButtonProps = {
   match: DashboardJobMatch;
@@ -97,18 +98,36 @@ export function SaveKanbanButtonLabel({ saved }: { saved: boolean }) {
   );
 }
 
-/** Demo cover-letter action for job match cards. */
-export function CoverLetterActionButton() {
+type CoverLetterActionButtonProps = {
+  onClick: () => void;
+  disabled?: boolean;
+  busy?: boolean;
+  saved?: boolean;
+};
+
+export function CoverLetterActionButton({
+  onClick,
+  disabled = false,
+  busy = false,
+  saved = false,
+}: CoverLetterActionButtonProps) {
   return (
     <button
       type="button"
-      className="group flex w-full flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-center transition hover:border-accent/45 hover:bg-accent/10"
+      onClick={onClick}
+      disabled={disabled || busy}
+      className="group relative flex w-full flex-col items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-4 py-3.5 text-center transition hover:border-accent/45 hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-60"
     >
+      {saved ? (
+        <span className="absolute right-2 top-2 rounded bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-300">
+          Saved
+        </span>
+      ) : null}
       <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand/20 text-accent transition group-hover:bg-accent/20">
-        <IconAutoAwesome />
+        {busy ? <Spinner className="h-5 w-5" /> : <IconAutoAwesome />}
       </span>
       <span className="text-[11px] font-semibold leading-tight text-white/85 group-hover:text-accent sm:text-xs">
-        1-Click Cover Letter
+        {busy ? "Opening…" : saved ? "View cover letter" : "1-Click Cover Letter"}
       </span>
     </button>
   );

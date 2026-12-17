@@ -28,8 +28,8 @@ export function JobMatchList({
 }: JobMatchListProps) {
   return (
     <section className={`w-full max-w-[96rem] ${className}`} aria-labelledby="job-matches-heading">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
           <h2 id="job-matches-heading" className="text-lg font-bold text-white sm:text-xl">
             Saved roles <span className="text-accent">deep match</span>
           </h2>
@@ -42,7 +42,7 @@ export function JobMatchList({
             <p className="mt-1 text-sm text-white/55">{description}</p>
           ) : null}
         </div>
-        {action ? <div className="shrink-0">{action}</div> : null}
+        {action ? <div className="w-full shrink-0 sm:w-auto [&_button]:w-full sm:[&_button]:w-auto">{action}</div> : null}
       </div>
       {isLoading ? <ProfileMatchLoader phase={loadingPhase} /> : null}
       {!isLoading && matches.length === 0 ? (

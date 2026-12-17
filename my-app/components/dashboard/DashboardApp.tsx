@@ -20,13 +20,13 @@ export function DashboardApp({ children }: DashboardAppProps) {
   const placeholderPage = activeItem.id === "settings";
 
   return (
-    <div className="flex min-h-[calc(100vh-4.5rem)] flex-col lg:flex-row">
+    <div className="flex min-h-[calc(100dvh-4rem)] w-full min-w-0 flex-col overflow-x-hidden lg:flex-row">
       <DashboardSidebar items={DASHBOARD_NAV} activeId={activeItem.id} />
       <p className="sr-only">
         Jobmatcher dashboard. Use the menu to open Job search, AI match, Kanban board, Interview
         prep, My CV, or Settings.
       </p>
-      <div className="flex flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+      <div className="flex min-w-0 flex-1 flex-col px-3 py-4 sm:px-6 sm:py-6 lg:px-8 lg:py-8">
         {placeholderPage ? (
           <DashboardHeader
             title={activeItem.label}

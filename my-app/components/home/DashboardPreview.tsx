@@ -54,7 +54,7 @@ export function DashboardPreview() {
           </div>
           <span className="text-xs font-medium text-white/50">Your board</span>
         </div>
-        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-3 sm:gap-3">
           {columns.map((col, colIndex) => (
             <div key={col.title} className="min-w-0">
               <p className={`mb-2 text-[10px] font-bold uppercase tracking-wide sm:text-xs ${col.accent}`}>

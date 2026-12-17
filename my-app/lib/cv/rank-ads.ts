@@ -4,6 +4,8 @@ import { SKILL_TERMS, hasTerm } from "./terms";
 import { type CvProfile } from "./profile";
 
 const JOBTECH_SEARCH = "https://jobsearch.api.jobtechdev.se/search";
+/** Max live AI-match cards shown on the dashboard. */
+export const LIVE_MATCH_CARD_LIMIT = 8;
 
 type AdText = {
   ad: JobAd;
@@ -29,7 +31,7 @@ export async function rankAdsForProfile(profile: CvProfile): Promise<ScoredAd[]>
   const searchSkills = (cityCode: string | null) =>
     Promise.all(skillQueries.map((query) => searchAds(query, cityCode, profile.regionCode, null)));
   let batches = await searchSkills(profile.cityCode);
-  if (batches.flat().length < 8 && profile.cityCode && profile.regionCode) {
+  if (batches.flat().length < LIVE_MATCH_CARD_LIMIT * 2 && profile.cityCode && profile.regionCode) {
     batches = [...batches, ...(await searchSkills(null))];
   }
   if (roleWord) batches.push(await searchAds(`"${roleWord}"`, null, null, null));
@@ -43,7 +45,7 @@ export async function rankAdsForProfile(profile: CvProfile): Promise<ScoredAd[]>
 
   const ranked = ads.map((ad) => scoreAd(profile, ad)).sort((a, b) => b.percent - a.percent);
   const strong = ranked.filter((item) => item.percent >= 40);
-  return pickCards(strong.length > 0 ? strong : ranked, profile).slice(0, 4);
+  return pickCards(strong.length > 0 ? strong : ranked, profile).slice(0, LIVE_MATCH_CARD_LIMIT);
 }
 
 /** The main job title first, then one ad per skill, so the role is not crowded out. */
