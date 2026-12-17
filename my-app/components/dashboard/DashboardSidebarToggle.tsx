@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { useIsLgUp } from "@/lib/hooks/useMediaQuery";
 import { useDashboardSidebarOptional } from "./DashboardSidebarContext";
 
 /** Hamburger — collapses dashboard side nav to icons only (shown next to logo on /dashboard). */
@@ -12,20 +13,32 @@ export function DashboardSidebarToggle() {
     return null;
   }
 
-  const { collapsed, toggleCollapsed } = sidebar;
+  const isLg = useIsLgUp();
+  const { collapsed, toggleCollapsed, mobileNavOpen, toggleMobileNav } = sidebar;
+
+  const onClick = () => {
+    if (isLg) toggleCollapsed();
+    else toggleMobileNav();
+  };
 
   return (
     <button
       type="button"
-      onClick={toggleCollapsed}
+      onClick={onClick}
       className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-white/80 transition hover:border-accent/40 hover:text-accent lg:h-8 lg:w-8"
-      aria-expanded={!collapsed}
+      aria-expanded={isLg ? !collapsed : mobileNavOpen}
       aria-controls="dashboard-sidebar-nav"
-      aria-label={collapsed ? "Expand dashboard menu" : "Collapse dashboard menu to icons"}
+      aria-label={
+        isLg
+          ? collapsed
+            ? "Expand dashboard menu"
+            : "Collapse dashboard menu to icons"
+          : mobileNavOpen
+            ? "Close dashboard menu"
+            : "Open dashboard menu"
+      }
     >
-      <span className="sr-only">
-        {collapsed ? "Show menu labels" : "Hide menu labels"}
-      </span>
+      <span className="sr-only">{isLg ? "Toggle sidebar width" : "Toggle mobile dashboard menu"}</span>
       <IconMenu />
     </button>
   );

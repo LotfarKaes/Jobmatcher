@@ -2,8 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  @apply bg-midnight text-white antialiased bg-dark-mesh;
+  @apply min-w-0 overflow-x-hidden bg-midnight text-white antialiased bg-dark-mesh;
 }
 
 .hero-glow {

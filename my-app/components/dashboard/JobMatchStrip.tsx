@@ -44,7 +44,9 @@ export function JobMatchStrip({ match, index = 0, showSave = false }: JobMatchSt
       ) : null}
       <div className="flex min-w-0 flex-col lg:flex-row lg:items-stretch">
         {/* Job block */}
-        <div className="min-w-0 flex-1 p-5 sm:p-6 lg:p-7">
+        <div
+          className={`min-w-0 flex-1 p-4 sm:p-6 lg:p-7 ${showSave ? "pt-12 sm:pt-6" : ""}`}
+        >
           <div className="flex items-start justify-between gap-4">
             <div className="flex min-w-0 flex-1 gap-3 sm:gap-4">
               <LogoBox text={job.logoText} />

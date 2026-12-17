@@ -7,13 +7,13 @@ import type { AuthChangeEvent, Session, User } from "@supabase/supabase-js";
 import { createClient, createClientIfConfigured } from "@/lib/supabase/client";
 
 const guestLinks = (
-  <div className="flex items-center gap-3 text-sm font-medium">
-    <Link href="/login" className="text-white/70 transition hover:text-accent">
+  <div className="flex items-center gap-1.5 text-xs font-medium sm:gap-3 sm:text-sm">
+    <Link href="/login" className="px-1 text-white/70 transition hover:text-accent sm:px-0">
       Log in
     </Link>
     <Link
       href="/register"
-      className="rounded-lg bg-accent px-3 py-1.5 font-semibold text-midnight shadow-glow-yellow transition hover:bg-accent-bright"
+      className="rounded-lg bg-accent px-2 py-1 font-semibold text-midnight shadow-glow-yellow transition hover:bg-accent-bright sm:px-3 sm:py-1.5"
     >
       Register
     </Link>
@@ -95,8 +95,8 @@ export function NavAuth() {
     (user.user_metadata?.full_name as string | undefined) ?? user.email;
 
   return (
-    <div className="flex items-center gap-3 text-sm font-medium">
-      <Link href="/dashboard" className="text-white/70 transition hover:text-accent">
+    <div className="flex max-w-[50vw] items-center gap-1.5 text-xs font-medium sm:max-w-none sm:gap-3 sm:text-sm">
+      <Link href="/dashboard" className="shrink-0 text-white/70 transition hover:text-accent">
         Dashboard
       </Link>
       <span

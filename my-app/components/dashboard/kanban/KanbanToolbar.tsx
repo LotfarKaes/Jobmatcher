@@ -70,16 +70,16 @@ export function KanbanToolbar({
         </div>
       </div>
 
-      <div className="glass-panel flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:flex-wrap sm:items-center">
+      <div className="glass-panel grid grid-cols-1 gap-3 rounded-2xl p-3 sm:grid-cols-2 lg:flex lg:flex-row lg:flex-wrap lg:items-center">
         <input
           type="search"
           value={query}
           onChange={(e) => onQueryChange(e.target.value)}
           placeholder="Filter by company or role…"
-          className="min-w-[12rem] flex-1 rounded-lg border border-white/10 bg-midnight px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent"
+          className="w-full min-w-0 flex-1 rounded-lg border border-white/10 bg-midnight px-3 py-2 text-sm text-white placeholder:text-white/35 focus:border-accent focus:outline-none focus:ring-1 focus:ring-accent sm:col-span-2 lg:min-w-[12rem]"
         />
 
-        <label className="flex items-center gap-2 text-xs text-white/55">
+        <label className="flex min-w-0 items-center justify-between gap-2 text-xs text-white/55 sm:justify-start">
           <span>Status</span>
           <select
             value={statusFilter}
@@ -92,7 +92,7 @@ export function KanbanToolbar({
           </select>
         </label>
 
-        <label className="flex items-center gap-2 text-xs text-white/55">
+        <label className="flex min-w-0 items-center justify-between gap-2 text-xs text-white/55 sm:justify-start">
           <span>Tier</span>
           <select
             value={tierFilter}
@@ -105,7 +105,7 @@ export function KanbanToolbar({
           </select>
         </label>
 
-        <label className="flex items-center gap-2 text-xs text-white/55">
+        <label className="flex min-w-0 items-center justify-between gap-2 text-xs text-white/55 sm:justify-start">
           <span>Sort</span>
           <select
             value={sortBy}

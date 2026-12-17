@@ -16,12 +16,17 @@ type DashboardSidebarContextValue = {
   collapsed: boolean;
   toggleCollapsed: () => void;
   hydrated: boolean;
+  mobileNavOpen: boolean;
+  openMobileNav: () => void;
+  closeMobileNav: () => void;
+  toggleMobileNav: () => void;
 };
 
 const DashboardSidebarContext = createContext<DashboardSidebarContextValue | null>(null);
 
 export function DashboardSidebarProvider({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -46,9 +51,21 @@ export function DashboardSidebarProvider({ children }: { children: ReactNode }) 
     });
   }, []);
 
+  const openMobileNav = useCallback(() => setMobileNavOpen(true), []);
+  const closeMobileNav = useCallback(() => setMobileNavOpen(false), []);
+  const toggleMobileNav = useCallback(() => setMobileNavOpen((v) => !v), []);
+
   const value = useMemo(
-    () => ({ collapsed, toggleCollapsed, hydrated }),
-    [collapsed, toggleCollapsed, hydrated],
+    () => ({
+      collapsed,
+      toggleCollapsed,
+      hydrated,
+      mobileNavOpen,
+      openMobileNav,
+      closeMobileNav,
+      toggleMobileNav,
+    }),
+    [collapsed, toggleCollapsed, hydrated, mobileNavOpen, openMobileNav, closeMobileNav, toggleMobileNav],
   );
 
   return (

@@ -140,8 +140,8 @@ export function DashboardJobSearchView() {
     total === null ? "Ads on Platsbanken" : `${total.toLocaleString("en-US")} ads on Platsbanken`;
 
   return (
-    <section className="mx-auto w-full max-w-3xl" aria-labelledby="job-ads-heading">
-      <h2 id="job-ads-heading" className="text-2xl font-bold tracking-tight text-white">
+    <section className="mx-auto w-full min-w-0 max-w-3xl" aria-labelledby="job-ads-heading">
+      <h2 id="job-ads-heading" className="text-xl font-bold tracking-tight text-white sm:text-2xl">
         Job ads
       </h2>
       <p className="mt-1 text-sm text-white/50" aria-live="polite">
