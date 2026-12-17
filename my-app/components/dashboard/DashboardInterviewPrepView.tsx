@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { KanbanCardData } from "@/lib/dashboard/kanban-content";
 import { loadKanbanBoard } from "@/lib/dashboard/kanban-storage";
-import { KanbanCard } from "./kanban/KanbanCard";
+import { InterviewPrepJobCard } from "./InterviewPrepJobCard";
 
-/** Lists jobs in the Kanban **Interview** column (same data as `/dashboard/kanban`). */
+/** Lists jobs in the Kanban **Interview** column — generate Q&A in a modal per card. */
 export function DashboardInterviewPrepView() {
   const [cards, setCards] = useState<KanbanCardData[]>([]);
   const [hydrated, setHydrated] = useState(false);
@@ -29,7 +29,8 @@ export function DashboardInterviewPrepView() {
           <h1 className="text-2xl font-bold text-white sm:text-3xl">Interview prep</h1>
           <p className="mt-1 max-w-xl text-sm text-white/55">
             Roles in the <span className="text-white/75">Interview</span> column on your Kanban board.
-            Move cards there on the board to see them here.
+            Tap <strong className="font-semibold text-white/70">Generate interview questions</strong> on a card for
+            AI practice Q&amp;A (saved in this browser).
           </p>
         </div>
         <Link
@@ -43,10 +44,7 @@ export function DashboardInterviewPrepView() {
       {!hydrated ? (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden>
           {Array.from({ length: 3 }, (_, i) => (
-            <li
-              key={i}
-              className="h-44 animate-pulse rounded-xl border border-white/10 bg-midnight-card/60"
-            />
+            <li key={i} className="h-52 animate-pulse rounded-xl border border-white/10 bg-midnight-card/60" />
           ))}
         </ul>
       ) : cards.length === 0 ? (
@@ -66,41 +64,10 @@ export function DashboardInterviewPrepView() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => (
-            <Link key={card.id}
-              href={`/dashboard/interviewprep/${card.id}`}
-              className="flex min-h-0 flex-col gap-2"
-            >
-              {card.progress ? <ReadinessBar progress={card.progress} /> : null}
-              <KanbanCard card={card} showViewButton={false} />
-            </Link>
+            <InterviewPrepJobCard key={card.id} card={card} progress={card.progress} />
           ))}
         </ul>
       )}
-    </div>
-  );
-}
-
-function ReadinessBar({ progress }: { progress: { label: string; percent: number } }) {
-  const pct = Math.min(100, Math.max(0, progress.percent));
-  return (
-    <div className="rounded-xl border border-white/10 bg-midnight/50 px-3 py-2.5">
-      <div className="flex items-center justify-between gap-2 text-[11px]">
-        <span className="font-medium text-white/70">{progress.label}</span>
-        <span className="font-bold text-accent">{pct}%</span>
-      </div>
-      <div
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"
-        role="progressbar"
-        aria-valuenow={pct}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={progress.label}
-      >
-        <div
-          className="h-full rounded-full bg-gradient-to-r from-brand to-accent transition-all"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
     </div>
   );
 }
