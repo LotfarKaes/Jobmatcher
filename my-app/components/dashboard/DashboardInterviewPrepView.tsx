@@ -66,10 +66,13 @@ export function DashboardInterviewPrepView() {
       ) : (
         <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {cards.map((card) => (
-            <li key={card.id} className="flex min-h-0 flex-col gap-2">
+            <Link key={card.id}
+              href={`/dashboard/interviewprep/${card.id}`}
+              className="flex min-h-0 flex-col gap-2"
+            >
               {card.progress ? <ReadinessBar progress={card.progress} /> : null}
               <KanbanCard card={card} showViewButton={false} />
-            </li>
+            </Link>
           ))}
         </ul>
       )}
