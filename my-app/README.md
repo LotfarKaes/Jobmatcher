@@ -7,6 +7,7 @@ One **Next.js** app serves the marketing site, logged-in dashboard, and HTTP API
 - [GROUP_GUIDE.md](./GROUP_GUIDE.md) — presentation-style explanation for the team  
 - [JOB_ADS.md](./JOB_ADS.md) — job search, filters, and Platsbanken data  
 - [supabase/AUTH_VERCEL.md](./supabase/AUTH_VERCEL.md) — production login, Google OAuth, and confirmation emails  
+- [docs/COVER_LETTER.md](./docs/COVER_LETTER.md) — 1-Click Cover Letter (frontend, API, Groq, PDF, localStorage)  
 
 ---
 

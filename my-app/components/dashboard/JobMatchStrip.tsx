@@ -1,9 +1,11 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useId } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { DashboardJobMatch } from "@/lib/dashboard/content";
+import { hasStoredCoverLetter, coverLetterKeyForMatch } from "@/lib/cover-letter/storage";
+import { CoverLetterModal } from "./CoverLetterModal";
 import { CoverLetterActionButton, SaveJobMatchButton } from "./JobStripActions";
 
 type JobMatchStripProps = {
@@ -18,6 +20,9 @@ type JobMatchStripProps = {
  */
 export function JobMatchStrip({ match, index = 0, showSave = false }: JobMatchStripProps) {
   const { job, fit } = match;
+  const [coverLetterOpen, setCoverLetterOpen] = useState(false);
+  const letterKey = coverLetterKeyForMatch(match);
+  const letterSaved = useCoverLetterSaved(letterKey);
   const reduceMotion = useReducedMotion();
   const gradientId = useId();
   const radius = 48;
@@ -193,11 +198,36 @@ export function JobMatchStrip({ match, index = 0, showSave = false }: JobMatchSt
               </div>
             </motion.div>
 
-            <CoverLetterActionButton />
+            <CoverLetterActionButton
+              onClick={() => setCoverLetterOpen(true)}
+              saved={letterSaved}
+            />
           </div>
         </div>
       </div>
+      <CoverLetterModal
+        match={match}
+        open={coverLetterOpen}
+        onClose={() => setCoverLetterOpen(false)}
+        onSaved={() => window.dispatchEvent(new Event("cover-letter-storage-updated"))}
+      />
     </motion.article>
+  );
+}
+
+function useCoverLetterSaved(key: string): boolean {
+  return useSyncExternalStore(
+    (onStoreChange) => {
+      const handler = () => onStoreChange();
+      window.addEventListener("cover-letter-storage-updated", handler);
+      window.addEventListener("storage", handler);
+      return () => {
+        window.removeEventListener("cover-letter-storage-updated", handler);
+        window.removeEventListener("storage", handler);
+      };
+    },
+    () => hasStoredCoverLetter(key),
+    () => false,
   );
 }
 
