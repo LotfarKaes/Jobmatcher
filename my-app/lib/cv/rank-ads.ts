@@ -25,7 +25,7 @@ export async function rankAdsForProfile(profile: CvProfile): Promise<ScoredAd[]>
   const skillQueries =
     profile.searchQueries && profile.searchQueries.length > 0
       ? profile.searchQueries.slice(0, 3)
-      : profile.skills.slice(0, 2);
+      : profile.skills.slice(0, 3);
   const searchSkills = (cityCode: string | null) =>
     Promise.all(skillQueries.map((query) => searchAds(query, cityCode, profile.regionCode, null)));
   let batches = await searchSkills(profile.cityCode);

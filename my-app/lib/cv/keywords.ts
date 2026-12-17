@@ -67,6 +67,22 @@ const STOP_WORDS = new Set([
   "engelska",
   "english",
   "swedish",
+  "jobb",
+  "job",
+  "jobs",
+  "tjänst",
+  "tjanst",
+  "ledig",
+  "lediga",
+  "fulltime",
+  "anställning",
+  "anstallning",
+  "designer",
+  "grafisk",
+  "digital",
+  "media",
+  "foto",
+  "redigering",
 ]);
 
 const MINIMAL_STOP = new Set(["och", "att", "det", "som", "för", "med", "har", "den", "ett", "inte", "jag", "min", "till"]);
