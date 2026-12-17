@@ -16,9 +16,11 @@ export type GroqCvResult = {
   error: string | null;
 };
 
-const PROMPT = `Parse this CV for Swedish job search (Platsbanken). Noisy PDF text is OK.
+const PROMPT = `Extract structured job-search data from this CV for Platsbanken (Sweden).
 Return JSON only: {"titles":[],"skills":[],"languages":[],"city":null,"jobType":null,"searchQueries":[]}
-Use CV facts only. searchQueries: 3-6 short Swedish/English job-search phrases. Match the real sector (not IT unless IT CV).
+Infer standard technology names from the CV (e.g. DOT Net → .NET, React.js → React, HTML/CSS → HTML and CSS).
+titles: roles held or sought. skills: tools and technologies. searchQueries: 3-6 short job-search phrases.
+Use only information supported by the CV text.
 
 CV:
 `;
@@ -134,6 +136,9 @@ function stringList(value: unknown, limit: number): string[] {
     if (typeof entry !== "string") continue;
     const clean = entry.replace(/\s+/g, " ").trim();
     if (clean.length < 2) continue;
+    const lower = clean.toLowerCase();
+    if (/^(jobb|tjänst|tjanst|ledig|fulltime|full-time)$/.test(lower)) continue;
+    if (/\bjobb\s*$/i.test(clean) && clean.split(/\s+/).length <= 3) continue;
     items.push(clean.slice(0, 120));
     if (items.length >= limit) break;
   }

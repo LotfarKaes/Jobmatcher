@@ -1,3 +1,5 @@
+import { normalizeCvTextForParsing } from "@/lib/cv/normalize-cv-text";
+
 /** Shared resume file rules used by My CV and AI match. */
 
 export const CV_STORAGE_KEY = "jobmatcher-cv";
@@ -66,7 +68,7 @@ export async function readCvUpload(file: File): Promise<CvUpload> {
     text = plainRuns(bytes);
   }
 
-  text = text.replace(/\s+/g, " ").trim().slice(0, 12_000);
+  text = normalizeCvTextForParsing(text).slice(0, 12_000);
   const upload: CvUpload = {
     name: file.name,
     size: file.size,

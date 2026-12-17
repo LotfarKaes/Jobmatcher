@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { assembleCvProfile } from "@/lib/cv/assemble-profile";
 import { extractCvTextAsync } from "@/lib/cv/extract-text-async";
 import { extractCvText } from "@/lib/cv/extract-text";
+import { normalizeCvTextForParsing } from "@/lib/cv/normalize-cv-text";
 import { isCvProfile, pickCvText } from "@/lib/cv/profile";
 import { writeProfile } from "@/lib/cv/profile-store";
 
@@ -39,6 +40,8 @@ export async function handlePostProfile(
       if (retry.trim().length >= 30) text = retry;
     }
   }
+
+  text = normalizeCvTextForParsing(text);
 
   if (text.trim().length < 30) {
     return NextResponse.json(
