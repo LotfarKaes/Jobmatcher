@@ -4,14 +4,19 @@ import { createClient } from "@/lib/supabase/client";
 
 type Props = {
   label?: string;
+  /** After OAuth, land here (must be an in-app path). */
+  nextPath?: string;
 };
 
 export function GoogleSignInButton({
   label = "Continue with Google",
+  nextPath = "/dashboard",
 }: Props) {
   async function handleGoogle() {
     const supabase = createClient();
-    const redirectTo = `${window.location.origin}/auth/callback`;
+    const safeNext =
+      nextPath.startsWith("/dashboard") && !nextPath.startsWith("//") ? nextPath : "/dashboard";
+    const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",

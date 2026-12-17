@@ -9,6 +9,9 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackError = searchParams.get("error");
+  const nextPath = searchParams.get("next");
+  const redirectAfterLogin =
+    nextPath && nextPath.startsWith("/dashboard") && !nextPath.startsWith("//") ? nextPath : "/dashboard";
   const [error, setError] = useState<string | null>(
     callbackError === "auth_callback_failed"
       ? "Google sign-in failed. Check Supabase Google provider settings."
@@ -41,7 +44,7 @@ export function LoginForm() {
 
     window.dispatchEvent(new Event("jobmatcher:auth-changed"));
     router.refresh();
-    router.push("/dashboard");
+    router.push(redirectAfterLogin);
   }
 
   return (
@@ -52,7 +55,7 @@ export function LoginForm() {
       </p>
 
       <div className="mt-6 space-y-4">
-        <GoogleSignInButton label="Log in with Google" />
+        <GoogleSignInButton label="Log in with Google" nextPath={redirectAfterLogin} />
         <div className="flex items-center gap-3">
           <div className="h-px flex-1 bg-white/10" />
           <span className="text-xs text-white/45">or email</span>

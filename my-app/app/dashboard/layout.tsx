@@ -4,19 +4,15 @@ import { DashboardApp } from "@/components/dashboard/DashboardApp";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function DashboardLayout({ children }: { children: ReactNode }) {
-  let user = null;
-
-  // try {
-  //   const supabase = await createClient();
-  //   const { data } = await supabase.auth.getUser();
-  //   user = data.user;
-  // } catch {
-  //   redirect("/login");
-  // }
-
-  // if (!user) {
-  //   redirect("/login");
-  // }
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) {
+      redirect("/login");
+    }
+  } catch {
+    redirect("/login");
+  }
 
   return (
     <main className="flex-1">

@@ -35,6 +35,23 @@ async function refreshSession(request: NextRequest, response: NextResponse, url:
     },
   });
 
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const path = request.nextUrl.pathname;
+  const isDashboard = path === "/dashboard" || path.startsWith("/dashboard/");
+
+  if (!user && isDashboard) {
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", `${path}${request.nextUrl.search}`);
+    const redirect = NextResponse.redirect(loginUrl);
+    response.cookies.getAll().forEach((cookie) => {
+      redirect.cookies.set(cookie.name, cookie.value);
+    });
+    return redirect;
+  }
+
   return response;
 }
