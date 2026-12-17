@@ -13,5 +13,49 @@
     "regionCode": null,
     "jobType": null,
     "parsedWith": "dictionary"
+  },
+  "7013b511-c8fd-4c06-b9b5-bd3b99b2d08b": {
+    "fileName": "LOTFAR KAES.pdf",
+    "updatedAt": "2026-12-17T07:39:17.013Z",
+    "skills": [
+      "C#",
+      ".NET",
+      "SQL",
+      "MVC",
+      "ASP.NET MVC",
+      "MVVM",
+      "HTML",
+      "CSS",
+      "JavaScript",
+      "jQuery",
+      "Full-stack .NET developer",
+      "C# MVC developer",
+      "React",
+      "TypeScript"
+    ],
+    "titles": [
+      "System Developer",
+      "Software Developer",
+      "Datacenter Manager",
+      "Senior mjukvaruutvecklare"
+    ],
+    "languages": [
+      "English",
+      "Swedish"
+    ],
+    "city": null,
+    "cityCode": null,
+    "regionCode": null,
+    "jobType": null,
+    "searchQueries": [
+      "C# utvecklare",
+      ".NET utvecklare",
+      "dotnet developer",
+      "React utvecklare",
+      "frontend utvecklare",
+      "backend utvecklare"
+    ],
+    "parsedWith": "groq",
+    "groqModel": "openai/gpt-oss-120b"
   }
 }

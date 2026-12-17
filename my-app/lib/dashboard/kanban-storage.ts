@@ -4,7 +4,11 @@ import {
   type KanbanCardData,
   type KanbanStageId,
 } from "./kanban-content";
+import type { DashboardJobMatch } from "@/lib/dashboard/content";
 import type { JobAd } from "@/lib/jobtech/ads";
+
+export const KANBAN_SAVE_SOURCE_JOB_SEARCH = "Job search";
+export const KANBAN_SAVE_SOURCE_AI_MATCH = "AI match";
 
 export type KanbanBoardState = Record<KanbanStageId, KanbanCardData[]>;
 
@@ -129,7 +133,10 @@ export function isAdSavedInKanban(board: KanbanBoardState, adId: string): boolea
   );
 }
 
-export function addJobAdToKanban(ad: JobAd): KanbanBoardState {
+export function addJobAdToKanban(
+  ad: JobAd,
+  savedSource: string = KANBAN_SAVE_SOURCE_JOB_SEARCH,
+): KanbanBoardState {
   const board = loadKanbanBoard();
   if (isAdSavedInKanban(board, ad.id)) {
     return board;
@@ -138,7 +145,10 @@ export function addJobAdToKanban(ad: JobAd): KanbanBoardState {
   const { matchPercent, isLocalMatch } = calculateSmartMatchScore(ad);
   const details = [ad.city, ad.salary, ad.occupation].filter(Boolean).join(" · ");
 
-  const badges: KanbanBadge[] = [{ label: "Platsbanken", tone: "brand" }];
+  const badges: KanbanBadge[] = [
+    { label: savedSource, tone: "brand" },
+    { label: "Platsbanken", tone: "muted" },
+  ];
   if (matchPercent >= 85) {
     badges.unshift({ label: "High match", tone: "accent" });
   } else if (isLocalMatch) {
@@ -152,8 +162,59 @@ export function addJobAdToKanban(ad: JobAd): KanbanBoardState {
     matchPercent,
     description: details || undefined,
     badges,
-    footer: ad.posted ? `Posted ${ad.posted}` : "Saved from Platsbanken",
+    savedSource,
+    footer: `Saved from ${savedSource}`,
     actionLink: ad.url ?? undefined,
+  };
+
+  const nextBoard: KanbanBoardState = {
+    ...board,
+    saved: [newCard, ...board.saved],
+  };
+
+  saveKanbanBoard(nextBoard);
+  return nextBoard;
+}
+
+export function isJobMatchSavedInKanban(board: KanbanBoardState, jobId: string): boolean {
+  if (!jobId || jobId.startsWith("match-")) return false;
+  return isAdSavedInKanban(board, jobId);
+}
+
+/** Save a live AI-match row to the Kanban Saved column (and My CV list). */
+export function addJobMatchToKanban(
+  match: DashboardJobMatch,
+  savedSource: string = KANBAN_SAVE_SOURCE_AI_MATCH,
+): KanbanBoardState {
+  const jobId = match.job.jobId.trim();
+  if (!jobId || jobId.startsWith("match-")) {
+    return loadKanbanBoard();
+  }
+
+  const board = loadKanbanBoard();
+  if (isAdSavedInKanban(board, jobId)) {
+    return board;
+  }
+
+  const badges: KanbanBadge[] = [{ label: savedSource, tone: "brand" }];
+  if (match.fit.percent >= 85) {
+    badges.unshift({ label: "High match", tone: "accent" });
+  }
+
+  const description = [match.job.location, match.job.salary, match.fit.headline]
+    .filter(Boolean)
+    .join(" · ");
+
+  const newCard: KanbanCardData = {
+    id: `platsbanken-${jobId}`,
+    company: match.job.company,
+    title: match.job.title,
+    matchPercent: match.fit.percent,
+    description: description || match.fit.summary,
+    badges,
+    savedSource,
+    footer: `Saved from ${savedSource}`,
+    actionLink: match.job.url ?? undefined,
   };
 
   const nextBoard: KanbanBoardState = {

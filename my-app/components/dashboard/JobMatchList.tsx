@@ -9,6 +9,8 @@ type JobMatchListProps = {
   matches?: DashboardJobMatch[];
   description?: string;
   action?: ReactNode;
+  /** Show Save on each card (live AI match only). */
+  showSaveOnCards?: boolean;
 };
 
 /** All saved job matches — shown on the AI match menu. */
@@ -17,6 +19,7 @@ export function JobMatchList({
   matches = DASHBOARD_JOB_MATCHES,
   description = "Four roles ranked against your profile (demo data).",
   action,
+  showSaveOnCards = false,
 }: JobMatchListProps) {
   return (
     <section className={`w-full max-w-[96rem] ${className}`} aria-labelledby="job-matches-heading">
@@ -37,7 +40,7 @@ export function JobMatchList({
         <ul className="mt-5 flex flex-col gap-4">
           {matches.map((match, index) => (
             <li key={match.id}>
-              <JobMatchStrip match={match} index={index} />
+              <JobMatchStrip match={match} index={index} showSave={showSaveOnCards} />
             </li>
           ))}
         </ul>

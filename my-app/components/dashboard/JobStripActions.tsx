@@ -1,3 +1,102 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import type { DashboardJobMatch } from "@/lib/dashboard/content";
+import {
+  KANBAN_SAVE_SOURCE_AI_MATCH,
+  addJobMatchToKanban,
+  isJobMatchSavedInKanban,
+  loadKanbanBoard,
+} from "@/lib/dashboard/kanban-storage";
+
+type SaveJobMatchButtonProps = {
+  match: DashboardJobMatch;
+  className?: string;
+};
+
+export function SaveJobMatchButton({ match, className = "" }: SaveJobMatchButtonProps) {
+  const jobId = match.job.jobId;
+
+  const readSaved = useCallback(() => {
+    if (typeof window === "undefined") return false;
+    return isJobMatchSavedInKanban(loadKanbanBoard(), jobId);
+  }, [jobId]);
+
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setSaved(readSaved());
+    const onUpdate = () => setSaved(readSaved());
+    window.addEventListener("kanban-storage-updated", onUpdate);
+    return () => window.removeEventListener("kanban-storage-updated", onUpdate);
+  }, [readSaved]);
+
+  const handleSave = () => {
+    addJobMatchToKanban(match, KANBAN_SAVE_SOURCE_AI_MATCH);
+    setSaved(true);
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleSave}
+      disabled={saved}
+      aria-label={saved ? "Job saved to Kanban" : "Save job to Kanban"}
+      className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+        saved
+          ? "cursor-default border border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
+          : "border border-accent/45 bg-accent/15 text-accent hover:bg-accent/25 active:scale-95"
+      } ${className}`}
+    >
+      {saved ? (
+        <>
+          <IconBookmarkSaved className="h-3.5 w-3.5 shrink-0" />
+          Saved
+        </>
+      ) : (
+        <>
+          <IconBookmarkSave className="h-3.5 w-3.5 shrink-0" />
+          Save
+        </>
+      )}
+    </button>
+  );
+}
+
+function IconBookmarkSave({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} aria-hidden>
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"
+      />
+    </svg>
+  );
+}
+
+function IconBookmarkSaved({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M6 4a2 2 0 012-2h8a2 2 0 012 2v18l-6-3-6 3V4z" />
+    </svg>
+  );
+}
+
+export function SaveKanbanButtonLabel({ saved }: { saved: boolean }) {
+  return saved ? (
+    <>
+      <IconBookmarkSaved className="h-3.5 w-3.5 shrink-0" />
+      Saved to Kanban
+    </>
+  ) : (
+    <>
+      <IconBookmarkSave className="h-3.5 w-3.5 shrink-0" />
+      Save to Kanban
+    </>
+  );
+}
+
 /** Demo cover-letter action for job match cards. */
 export function CoverLetterActionButton() {
   return (

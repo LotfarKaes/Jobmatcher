@@ -26,6 +26,8 @@ export type KanbanCardData = {
   /** Interview column highlight + drawer label */
   featured?: boolean;
   drawerLabel?: string;
+  /** Where the user saved this job from (e.g. AI match, Job search). */
+  savedSource?: string;
 };
 
 export type KanbanColumnConfig = {

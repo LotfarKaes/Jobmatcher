@@ -67,6 +67,7 @@ export function DashboardAiMatchView() {
       <JobMatchList
         className="mt-0"
         matches={listMatches}
+        showSaveOnCards={showingLive && Boolean(live?.length)}
         description={description}
         action={
           <button

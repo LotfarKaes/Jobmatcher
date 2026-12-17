@@ -11,6 +11,7 @@ import {
   isAdSavedInKanban,
   loadKanbanBoard,
 } from "@/lib/dashboard/kanban-storage";
+import { SaveKanbanButtonLabel } from "./JobStripActions";
 
 
 const PAGE_SIZE = 20;
@@ -312,13 +313,14 @@ function JobAdCard({ ad }: { ad: JobAd }) {
             type="button"
             onClick={handleSave}
             disabled={saved}
-            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+            aria-label={saved ? "Job saved to Kanban" : "Save job to Kanban"}
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
               saved
                 ? "cursor-default border border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
                 : "bg-accent text-midnight shadow-glow-yellow hover:bg-accent-bright active:scale-95"
             }`}
           >
-            {saved ? "✓ Saved to Kanban" : "+ Save to Kanban"}
+            <SaveKanbanButtonLabel saved={saved} />
           </button>
         </div>
       </div>
