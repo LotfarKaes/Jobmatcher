@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { DashboardJobMatch } from "@/lib/dashboard/content";
 import { readJsonResponse } from "@/lib/api/read-json-response";
 import { JobMatchList } from "./JobMatchList";
+import { Spinner } from "./JobSearchLoader";
 import { CvFileInput, useStoredCv } from "./useStoredCv";
 
 const DEMO_DESCRIPTION = "Four roles ranked against your profile (demo data).";
@@ -51,10 +52,12 @@ export function DashboardAiMatchView() {
     return () => controller.abort();
   }, [profile]);
 
+  const isLoading = reading || matching;
+  const loadingPhase = reading ? "reading" : "matching";
   const showingLive = live !== null;
   const hasError = Boolean(matchError || error);
   const description = showingLive ? "" : hasError ? "Upload or replace your CV to load live matches." : DEMO_DESCRIPTION;
-  const listMatches = showingLive ? live : hasError ? [] : undefined;
+  const listMatches = isLoading ? [] : showingLive ? live : hasError ? [] : undefined;
 
   return (
     <>
@@ -66,17 +69,33 @@ export function DashboardAiMatchView() {
       ) : null}
       <JobMatchList
         className="mt-0"
-        matches={listMatches}
+        matches={isLoading ? [] : listMatches}
+        isLoading={isLoading}
+        loadingPhase={loadingPhase}
         showSaveOnCards={showingLive && Boolean(live?.length)}
-        description={description}
+        description={isLoading ? "" : description}
         action={
           <button
             type="button"
             onClick={openPicker}
-            disabled={reading || matching}
-            className="rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent transition hover:bg-accent/20 disabled:opacity-60"
+            disabled={isLoading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-semibold text-accent transition hover:bg-accent/20 disabled:cursor-wait disabled:opacity-70"
           >
-            {reading || matching ? "Reading CV…" : profile ? "Replace CV" : "Upload your CV"}
+            {reading ? (
+              <>
+                <Spinner className="h-4 w-4" />
+                Reading CV…
+              </>
+            ) : matching ? (
+              <>
+                <Spinner className="h-4 w-4" />
+                Matching…
+              </>
+            ) : profile ? (
+              "Replace CV"
+            ) : (
+              "Upload your CV"
+            )}
           </button>
         }
       />

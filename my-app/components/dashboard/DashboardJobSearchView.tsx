@@ -11,6 +11,7 @@ import {
   isAdSavedInKanban,
   loadKanbanBoard,
 } from "@/lib/dashboard/kanban-storage";
+import { JobSearchLoader, Spinner } from "./JobSearchLoader";
 import { SaveKanbanButtonLabel } from "./JobStripActions";
 
 
@@ -144,7 +145,14 @@ export function DashboardJobSearchView() {
         Job ads
       </h2>
       <p className="mt-1 text-sm text-white/50" aria-live="polite">
-        {loading && total === null ? "Loading ads on Platsbanken" : countLabel}
+        {loading && total === null ? (
+          <span className="inline-flex items-center gap-2 text-white/70">
+            <Spinner className="h-3.5 w-3.5 text-accent" />
+            Loading ads on Platsbanken…
+          </span>
+        ) : (
+          countLabel
+        )}
       </p>
 
       <form className="mt-5" onSubmit={onSubmit}>
@@ -199,9 +207,17 @@ export function DashboardJobSearchView() {
           </FilterSelect>
           <button
             type="submit"
-            className="rounded-xl bg-accent px-4 py-3 text-sm font-bold text-midnight shadow-glow-yellow transition hover:bg-accent-bright"
+            disabled={loading}
+            className="inline-flex min-w-[6.5rem] items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-bold text-midnight shadow-glow-yellow transition hover:bg-accent-bright disabled:cursor-wait disabled:opacity-80"
           >
-            Search
+            {loading ? (
+              <>
+                <Spinner className="h-4 w-4 text-midnight" />
+                Searching…
+              </>
+            ) : (
+              "Search"
+            )}
           </button>
         </div>
       </form>
@@ -219,14 +235,23 @@ export function DashboardJobSearchView() {
         </p>
       ) : null}
 
-      {loading && ads.length === 0 ? <SkeletonList /> : null}
+      {loading && ads.length === 0 && !error ? (
+        <JobSearchLoader message={skill ? `Finding “${skill}” on Platsbanken…` : "Loading job ads from Platsbanken…"} />
+      ) : null}
+
+      {loading && ads.length > 0 ? (
+        <JobSearchLoader compact message="Updating results…" />
+      ) : null}
 
       {!loading && !error && ads.length === 0 ? (
         <p className="mt-8 text-sm text-white/50">No ads match that search.</p>
       ) : null}
 
       {ads.length > 0 ? (
-        <ul className={`mt-5 space-y-3 ${loading ? "opacity-60" : ""}`} aria-busy={loading}>
+        <ul
+          className={`mt-5 space-y-3 transition-opacity ${loading ? "pointer-events-none opacity-50" : ""}`}
+          aria-busy={loading}
+        >
           {ads.map((ad) => (
             <li key={ad.id}>
               <JobAdCard ad={ad} />
@@ -335,16 +360,6 @@ function JobAdCard({ ad }: { ad: JobAd }) {
   );
 }
 
-
-function SkeletonList() {
-  return (
-    <ul className="mt-5 space-y-3" aria-hidden>
-      {Array.from({ length: 3 }, (_, index) => (
-        <li key={index} className="h-24 animate-pulse rounded-2xl border border-white/10 bg-midnight-card/60" />
-      ))}
-    </ul>
-  );
-}
 
 function FilterSelect({
   label,
