@@ -8,10 +8,11 @@ Keep each answer short (2–4 sentences max) — a concise example answer, not a
 export async function generateInterviewQuestions(
   jobTitle: string,
   jobDescription: string,
+  jobCompany: string
 ): Promise<{ data: InterviewQuestion | null; error: string | null }> {
   return completeGroqJson(interviewSchema, {
     system: SYSTEM,
-    user: `Job title: ${jobTitle}\n\nJob description:\n${jobDescription}`,
+    user: `Job title: ${jobTitle}\n\nJob description:\n${jobDescription}\n\nCompany: ${jobCompany}`,
     maxTokens: 800,
   });
 }

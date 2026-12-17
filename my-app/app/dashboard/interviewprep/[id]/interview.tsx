@@ -3,10 +3,6 @@
 import { KANBAN_CARDS, type KanbanCardData } from "@/lib/dashboard/kanban-content";
 import { generateInterviewQuestions } from "@/lib/interview/groq-interview";
 
-const jobDescription = `
-We are seeking a skilled Fullstack Developer to join our dynamic team. The ideal candidate will have a strong understanding of web technologies, user interface design, and responsive web development. Responsibilities include developing new user-facing features, building reusable code and libraries, and optimizing applications for maximum speed and scalability. Proficiency in JavaScript, HTML, CSS, and modern frontend frameworks is required. Experience with version control systems and agile methodologies is a plus.
-`;
-
 export type ActionState = {
   message: string;
   success?: boolean;
@@ -20,9 +16,11 @@ export async function interviewAction({
   try {
     const interviewCards = KANBAN_CARDS.interview;
     const card = interviewCards.find((item) => item.id === params.id) as KanbanCardData | undefined;
+    const jobCompany = card?.company || "Unknown Company";
     const jobTitle = card?.title || "Unknown Job Title";
+    const jobDescription = card?.description || "";
 
-    const { data, error } = await generateInterviewQuestions(jobTitle, jobDescription);
+    const { data, error } = await generateInterviewQuestions(jobTitle, jobDescription, jobCompany);
 
     if (!data) {
       throw new Error(error ?? "Groq failed to generate interview questions.");

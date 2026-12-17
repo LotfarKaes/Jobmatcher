@@ -110,6 +110,7 @@ export const KANBAN_CARDS: Record<KanbanStageId, KanbanCardData[]> = {
       id: "i1",
       company: "NOTION",
       title: "Senior Product Designer",
+      description: "Design systems, craft-led product work.",
       matchPercent: 92,
       badges: [{ label: "Prep active", tone: "brand" }],
       progress: { label: "Interview readiness", percent: 85 },
