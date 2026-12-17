@@ -4,17 +4,19 @@ import type { ReactNode } from "react";
 import { useId } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import type { DashboardJobMatch } from "@/lib/dashboard/content";
-import { CoverLetterActionButton } from "./JobStripActions";
+import { CoverLetterActionButton, SaveJobMatchButton } from "./JobStripActions";
 
 type JobMatchStripProps = {
   match: DashboardJobMatch;
   index?: number;
+  /** Live Platsbanken matches from AI match — show Save to Kanban. */
+  showSave?: boolean;
 };
 
 /**
  * One row = job details + fit score in a single card (no gap between sides).
  */
-export function JobMatchStrip({ match, index = 0 }: JobMatchStripProps) {
+export function JobMatchStrip({ match, index = 0, showSave = false }: JobMatchStripProps) {
   const { job, fit } = match;
   const reduceMotion = useReducedMotion();
   const gradientId = useId();
@@ -24,12 +26,17 @@ export function JobMatchStrip({ match, index = 0 }: JobMatchStripProps) {
 
   return (
     <motion.article
-      className="glass-panel overflow-hidden rounded-2xl"
+      className="glass-panel relative overflow-hidden rounded-2xl"
       initial={reduceMotion ? false : { opacity: 0, y: 14 }}
       whileInView={reduceMotion ? undefined : { opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
       transition={{ delay: index * 0.06, duration: 0.4 }}
     >
+      {showSave ? (
+        <div className="absolute right-4 top-4 z-10 sm:right-5 sm:top-5">
+          <SaveJobMatchButton match={match} />
+        </div>
+      ) : null}
       <div className="flex min-w-0 flex-col lg:flex-row lg:items-stretch">
         {/* Job block */}
         <div className="min-w-0 flex-1 p-5 sm:p-6 lg:p-7">
@@ -55,10 +62,6 @@ export function JobMatchStrip({ match, index = 0 }: JobMatchStripProps) {
                   )}
                 </h3>
               </div>
-            </div>
-            <div className="flex shrink-0 gap-1.5 lg:hidden" aria-label="Actions (demo)">
-              <IconButton label="Save">★</IconButton>
-              <IconButton label="Share">↗</IconButton>
             </div>
           </div>
 
@@ -117,10 +120,6 @@ export function JobMatchStrip({ match, index = 0 }: JobMatchStripProps) {
                   View job ↗
                 </a>
               ) : null}
-              <div className="hidden gap-1.5 lg:flex" aria-label="Actions (demo)">
-                <IconButton label="Save">★</IconButton>
-                <IconButton label="Share">↗</IconButton>
-              </div>
             </div>
           </div>
         </div>
@@ -244,17 +243,5 @@ function MetaPill({
       </span>
       {children}
     </span>
-  );
-}
-
-function IconButton({ children, label }: { children: ReactNode; label: string }) {
-  return (
-    <button
-      type="button"
-      className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xs text-white/70 transition hover:border-accent/40 hover:text-accent"
-      aria-label={label}
-    >
-      {children}
-    </button>
   );
 }

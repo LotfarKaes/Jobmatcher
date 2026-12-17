@@ -222,6 +222,11 @@ export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
                         {job.company}
                       </span>
                       <span className="mt-0.5 block truncate text-sm font-semibold text-white">{job.title}</span>
+                      {job.savedSource ? (
+                        <span className="mt-1 inline-block rounded-md bg-accent/10 px-2 py-0.5 text-[10px] font-semibold text-accent ring-1 ring-accent/25">
+                          Source: {job.savedSource}
+                        </span>
+                      ) : null}
                       {job.footer ? <span className="mt-0.5 block text-xs text-white/45">{job.footer}</span> : null}
                     </span>
                     {job.matchPercent != null ? (
@@ -239,7 +244,7 @@ export function DashboardCvOverview({ firstName }: DashboardCvOverviewProps) {
             <IconBubble>
               <JobsIcon />
             </IconBubble>
-            <p className="mt-4 text-sm text-white/55">Save jobs from Job search to see them here.</p>
+            <p className="mt-4 text-sm text-white/55">Save jobs from Job search or AI match to see them here.</p>
             <Link href="/dashboard" className="mt-4 inline-block text-sm font-semibold text-accent hover:underline">
               Browse jobs
             </Link>

@@ -1,3 +1,4 @@
+import { authCallbackUrl, getAppOrigin } from "@/lib/app-origin";
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
@@ -47,12 +48,16 @@ export async function POST(request: Request) {
     );
   }
 
+  const origin = getAppOrigin(request);
+  const emailRedirectTo = authCallbackUrl(origin, "/dashboard");
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: fullName },
+      emailRedirectTo,
     },
   });
 

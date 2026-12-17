@@ -9,14 +9,16 @@ export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const callbackError = searchParams.get("error");
+  const authErrorDetail = searchParams.get("auth_error");
   const nextPath = searchParams.get("next");
   const redirectAfterLogin =
     nextPath && nextPath.startsWith("/dashboard") && !nextPath.startsWith("//") ? nextPath : "/dashboard";
-  const [error, setError] = useState<string | null>(
-    callbackError === "auth_callback_failed"
-      ? "Google sign-in failed. Check Supabase Google provider settings."
-      : null,
-  );
+  const [error, setError] = useState<string | null>(() => {
+    if (callbackError !== "auth_callback_failed") return null;
+    return authErrorDetail
+      ? `Sign-in failed: ${authErrorDetail}. Add this site’s /auth/callback URL in Supabase → Authentication → URL Configuration.`
+      : "Google sign-in failed. Add your Vercel /auth/callback URL in Supabase and check the Google provider.";
+  });
   const [loading, setLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -38,7 +40,12 @@ export function LoginForm() {
     setLoading(false);
 
     if (!res.ok) {
-      setError(data.error ?? "Login failed");
+      const message = typeof data.error === "string" ? data.error : "Login failed";
+      setError(
+        message.toLowerCase().includes("email not confirmed")
+          ? "Please confirm your email first (check your inbox), or ask an admin to disable email confirmation in Supabase for the demo."
+          : message,
+      );
       return;
     }
 
